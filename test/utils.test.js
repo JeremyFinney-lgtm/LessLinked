@@ -260,7 +260,7 @@ test('addFilterClasses and removeHideClasses avoid redundant DOM class mutations
   assert.equal(mutations, 0)
 })
 
-test('getLocaleTranslations rejects path-traversal lang values and falls back to en', async () => {
+test('getLocaleTranslations resolves regional Spanish and falls back to en for invalid page languages', async () => {
   const originalDocument = globalThis.document
   const originalChrome = globalThis.chrome
   const originalFetch = globalThis.fetch
@@ -288,6 +288,9 @@ test('getLocaleTranslations rejects path-traversal lang values and falls back to
       'moz-extension://test/src/locales/en.json',
     ])
     assert.equal(result.common.sidebar, 'Sidebar')
+    globalThis.document.documentElement.lang = 'es-MX'
+    await getLocaleTranslations()
+    assert.equal(requestedUrls[1], 'moz-extension://test/src/locales/es.json')
   } finally {
     globalThis.document = originalDocument
     globalThis.chrome = originalChrome

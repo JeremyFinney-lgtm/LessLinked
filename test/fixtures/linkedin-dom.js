@@ -5,6 +5,7 @@
 export const createMockPost = ({
   textContent = '',
   matchedSelectors = [],
+  elements = {},
   ariaLabels = [],
   labels = [],
 } = {}) => {
@@ -29,12 +30,49 @@ export const createMockPost = ({
   return {
     textContent,
     matches: (selectorGroup) => matchesAny(selectorGroup),
-    querySelector: (selectorGroup) => (matchesAny(selectorGroup) ? {} : null),
+    querySelector: (selectorGroup) =>
+      selectorGroup.split(',').map((s) => elements[s.trim()]).find(Boolean) ||
+      (matchesAny(selectorGroup) ? {} : null),
     querySelectorAll: () => candidates,
   }
 }
 
+const text = (value) => ({ nodeType: 3, nodeValue: value, textContent: value })
+const element = (tagName, ...childNodes) => ({
+  nodeType: 1,
+  tagName,
+  childNodes,
+  matches: (selectors) => selectors.split(', ').includes(tagName.toLowerCase()),
+})
+
 export const LINKEDIN_FIXTURES = {
+  keywordPost: () =>
+    createMockPost({
+      textContent: 'Hiring Manager • Learning C++ today …see more Like',
+      elements: {
+        'p[data-view-name="feed-commentary"]': element(
+          'P',
+          text('Learning '),
+          element('A', text('C++')),
+          element('BR'),
+          text('today'),
+          element('BUTTON', text('…see more'))
+        ),
+      },
+    }),
+
+  activityPost: (activity) => {
+    const header = {
+      childNodes: [text('Sam'), { nodeType: 8, textContent: '' }, text(activity)],
+    }
+    return createMockPost({
+      textContent: `Sam${activity} Alex • Following`,
+      elements: {
+        '[data-view-name="feed-header-text"]': { closest: () => header },
+      },
+    })
+  },
+
   ordinaryPost: () =>
     createMockPost({
       textContent:

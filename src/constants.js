@@ -7,6 +7,16 @@ export const FEED_SELECTOR =
 
 export const POST_SELECTOR = `${FEED_SELECTOR} > div[data-lazy-mount-id] > div[data-display-contents="true"] > div`
 
+export const POST_CONTENT_SELECTOR = [
+  'p[data-view-name="feed-commentary"]',
+  '[role="listitem"] > [data-display-contents="true"] > div > p > [data-testid="expandable-text-box"]',
+  '.update-components-text',
+  '.feed-shared-update-v2__description',
+].join(',')
+
+export const ACTIVITY_HEADER_SELECTOR =
+  '[data-view-name="feed-header-text"], .update-components-header__text-view, .feed-shared-header__text-view'
+
 export const DROPDOWN_TRIGGER_SELECTOR =
   'div[data-view-name="feed-nav-feed-sort-toggle"]'
 
@@ -30,7 +40,7 @@ export const VIDEO_SELECTOR = 'video, [data-view-name*="video" i], [class*="vide
 export const IMAGE_SELECTOR = '[data-view-name="feed-update-image"]'
 export const CAROUSEL_SELECTOR = '[data-view-name="feed-document-container"]'
 export const POLLS_SELECTOR =
-  '[data-view-name*="poll" i], [class*="poll"], [aria-label*="poll" i]'
+  '[data-view-name*="poll" i], [class*="poll"], [aria-label*="poll" i], [aria-label*="encuesta" i]'
 export const LINKS_SELECTOR = 'a[href^="https://lnkd.in/"]'
 export const BY_COMPANIES_SELECTOR =
   'a[href^="https://www.linkedin.com/company/"]'
@@ -52,21 +62,30 @@ export const PROMOTED_LABELS = [
   'sponsored',
   'sponsored post',
 ]
-export const SHARED_KEYWORD = 'reposted'
-export const FOLLOWED_KEYWORD = 'following'
-export const LIKED_KEYWORDS = ['likes this', 'like this']
-export const OTHER_REACTIONS_KEYWORDS = [
-  'loves this',
-  'finds this insightful',
-  'celebrates this',
-  'is curious about this',
-  'supports this',
-  'finds this funny',
-]
-export const COMMENTED_ON_KEYWORD = 'commented on this'
+export const DEFAULT_FEED_ACTIVITY = {
+  'hide-shared': ['reposted'],
+  'hide-followed': [
+    'follows',
+    'followed',
+    'is following',
+    'are following',
+    'others follow',
+    'started following',
+  ],
+  'hide-liked': ['likes this', 'like this'],
+  'hide-other-reactions': [
+    'loves this',
+    'finds this insightful',
+    'celebrates this',
+    'is curious about this',
+    'supports this',
+    'finds this funny',
+  ],
+  'hide-commented-on': ['commented'],
+  'hide-suggested': ['Suggested'],
+}
 export const BY_COMPANIES_KEYWORD = 'href="https://www.linkedin.com/company/'
 export const BY_PEOPLE_KEYWORD = 'href="https://www.linkedin.com/in/'
-export const SUGGESTED_KEYWORD = 'Suggested'
 
 // Visibility selectors
 export const PRISTINE_SELECTOR = ':not([data-hidden])'
@@ -81,6 +100,8 @@ export const ADVERTISEMENT_CONTAINER_SELECTOR = [
   'iframe[data-view-name*="advertisement" i]',
   'iframe[aria-label*="advertisement" i]',
   'iframe[title*="advertisement" i]',
+  'iframe[aria-label*="publicidad" i]',
+  'iframe[title*="publicidad" i]',
 ]
 
 export const PROFILE_COUNTERS_SELECTOR =

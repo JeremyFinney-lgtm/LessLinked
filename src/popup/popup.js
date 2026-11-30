@@ -40,6 +40,30 @@ const FEED_KEYWORD_WHITELIST = [
   'Jobs recommended for you',
 ]
 
+const localizePopup = () => {
+  if (typeof chrome === 'undefined' || !chrome.i18n) return
+  const { getMessage } = chrome.i18n
+  document.documentElement.lang = getMessage('uiLanguage')
+  document.querySelector('nav.tabs').setAttribute('aria-label', getMessage('sections'))
+  document.querySelector('.ll-brand-logo').alt = getMessage('logo')
+
+  for (const el of document.querySelectorAll('[data-i18n]')) {
+    el.textContent = getMessage(el.dataset.i18n)
+  }
+  for (const item of document.querySelectorAll('.menu-item[data-description]')) {
+    const control = item.querySelector('input, select, button, a')
+    const key = (item.dataset.tab || control.id).replace(/-/g, '_')
+    item.dataset.description = getMessage(`hint_${key}`)
+    const label = item.querySelector('label, button, a')
+    if (label) {
+      label.textContent = getMessage(`label_${key}`)
+    } else {
+      control.setAttribute('aria-label', getMessage(`label_${key}`))
+      control.placeholder = getMessage('addKeywords')
+    }
+  }
+}
+
 const setActionStatus = (message, isError = false) => {
   const statusEl = document.getElementById('action-status')
   if (!statusEl) return
@@ -376,7 +400,10 @@ const initTagifyField = (selector, storageKey, whitelist, initialValue) => {
 
   const tagify = new Tagify(input, {
     whitelist,
+    a11y: { inputAriaLabel: input.getAttribute('aria-label') },
     dropdown: {
+      // Tagify uses this flag for duplicate validation as well as suggestions.
+      caseSensitive: storageKey === 'feed-keywords',
       position: 'input',
       enabled: 0,
       placeAbove: true,
@@ -384,6 +411,17 @@ const initTagifyField = (selector, storageKey, whitelist, initialValue) => {
     originalInputValueFormat: (valuesArr) =>
       valuesArr.map((item) => item.value).join(', '),
   })
+
+  const description = input.getAttribute('aria-describedby')
+  if (description) tagify.DOM.input.setAttribute('aria-describedby', description)
+  input.hidden = true
+  if (typeof chrome !== 'undefined' && chrome.i18n) {
+    tagify.on('add', ({ detail }) => {
+      detail.tag.querySelector('[role="button"]')?.setAttribute(
+        'aria-label', chrome.i18n.getMessage('removeKeyword')
+      )
+    })
+  }
 
   if (typeof initialValue === 'string' && initialValue.trim() !== '') {
     tagify.addTags(initialValue)
@@ -420,7 +458,7 @@ const initActionButtons = () => {
         })
 
         if (!tab?.id) {
-          setActionStatus('No active tab found.', true)
+          setActionStatus(chrome.i18n.getMessage('noActiveTab'), true)
           return
         }
 
@@ -433,7 +471,7 @@ const initActionButtons = () => {
         }
       } catch {
         setActionStatus(
-          'Open LinkedIn in the active tab and refresh the page to run this action.',
+          chrome.i18n.getMessage('refreshLinkedIn'),
           true
         )
       }
@@ -442,6 +480,7 @@ const initActionButtons = () => {
 }
 
 const initPopup = async () => {
+  localizePopup()
   const tooltips = createTooltipController()
   const nav = document.querySelector('nav.tabs')
   tooltips.ensureTooltipsForContainer(nav)
@@ -459,7 +498,11 @@ const initPopup = async () => {
       initTagifyField(
         'input[id=hide-by-keywords]',
         'feed-keywords',
-        FEED_KEYWORD_WHITELIST,
+        typeof chrome !== 'undefined' && chrome.i18n
+          ? ['firstComment', 'firstReaction', 'newPostIn', 'recommendedJobs'].map(
+            (key) => chrome.i18n.getMessage(key)
+          )
+          : FEED_KEYWORD_WHITELIST,
         stored['feed-keywords']
       )
     } else if (tabName === 'Jobs') {

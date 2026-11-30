@@ -32,6 +32,7 @@ Always run `npm run check` before finishing changes.
 - `src/features/message.js` — Bulk "Select all for deletion" menu item on `/messaging/`.
 - `src/popup/popup.html`, `src/popup/popup.js`, `src/popup/popup.scss` — Extension popup UI (compiled into `src/popup/popup.css`).
 - `src/locales/*.json` — 35 locale files for LinkedIn UI text matching.
+- `_locales/{en,es}/messages.json` — browser-language translations for the popup, manifest, and content-script messages. Keep the two catalogs' keys in sync.
 - `test/` — Node built-in tests (`utils.test.js`, `promoted.test.js`, `routes.test.js`, `performance.test.js`, `contracts.test.js`) and anonymized DOM fixtures (`test/fixtures/linkedin-dom.js`).
 
 ## Common Recipes
@@ -53,6 +54,18 @@ Always run `npm run check` before finishing changes.
 1. Edit `src/popup/popup.html`, `src/popup/popup.js`, or `src/popup/popup.scss` (never hand-edit `src/popup/popup.css`).
 2. Run `npm run css-build` and open `src/popup/popup.html` in a browser to preview standalone.
 3. Run `npm run check` (verifies `popup.css` stays within the 120 KB budget and covers all popup classes).
+
+## Browser verification
+
+For browser-facing bugs, reproduce the failure before editing. Record the browser/version, route, page language, relevant settings, and shortest sequence that shows the problem. Use the reported browser when possible.
+
+Choose the environment that can answer the question:
+
+- **Popup UI:** From the repo root, run `python -m http.server 0 --bind 127.0.0.1 --directory src`. Open `http://127.0.0.1:<printed-port>/popup/popup.html` in a disposable browser profile. With browser tools or manually, click the controls, type the reported input, and reload to check persistence. The preview uses `localStorage`; it does not test extension permissions or `chrome.storage`.
+- **Feed or job selector:** On that same local origin, build a DOM element from a minimal, anonymized HTML snippet in the browser console or automation tool. Run the actual selector or matcher against it (for feed matchers, `await import('/features/feed.js')`). Test both a match and a similar non-match. For example, a connection's “Sam commented” header should match; the same words in the post body should not. The Node fixtures mock selector results, so they cannot confirm that a CSS selector matches real markup.
+- **Extension runtime:** For injection, permissions, or storage changes reaching an open tab, [load the extension in Chrome or Firefox](./README.md#development--local-installation). Reload the extension and refresh the test tab after edits. Use a user-approved test account if live LinkedIn access is needed. Never test bulk deletion or unfollowing on a personal account.
+
+After the fix, repeat the same steps and negative control, add a regression test, and run `npm run check`. Report the actual result and where you observed it: Node mock, browser fixture, standalone popup, or loaded extension on LinkedIn. If browser or live verification was unavailable, say so. Stop any local server you started.
 
 ## Important Gotchas
 

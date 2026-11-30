@@ -7,6 +7,8 @@ const defaults = {
   'hide-whole-feed': false,
   'hide-by-age': 'week',
   'feed-keywords': '',
+  'feed-keywords-case-sensitive': false,
+  'feed-keywords-content-only': false,
   'hide-shared': false,
   'hide-videos': false,
   'hide-liked': true,

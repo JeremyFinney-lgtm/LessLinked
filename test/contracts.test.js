@@ -5,14 +5,53 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 import { getFeedMatchers, matchesFeedPost } from '../src/features/feed.js'
+import { getJobKeywords } from '../src/features/jobs.js'
 import { isPromotedPost } from '../src/features/promoted.js'
-import { LINKEDIN_FIXTURES } from './fixtures/linkedin-dom.js'
+import { createMockPost, LINKEDIN_FIXTURES } from './fixtures/linkedin-dom.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const repoRoot = path.resolve(__dirname, '..')
 
 const readRepoFile = (...segments) =>
   fs.readFileSync(path.join(repoRoot, ...segments), 'utf8')
+
+test('English and Spanish catalogs cover the manifest, popup controls and tooltips', () => {
+  const manifest = JSON.parse(readRepoFile('manifest.json'))
+  const popup = readRepoFile('src', 'popup', 'popup.html')
+  const english = JSON.parse(readRepoFile('_locales', manifest.default_locale, 'messages.json'))
+  const spanish = JSON.parse(readRepoFile('_locales', 'es', 'messages.json'))
+  assert.deepEqual(Object.keys(spanish).sort(), Object.keys(english).sort())
+  const keys = Array.from(popup.matchAll(/data-i18n="([^"]+)"/g), (m) => m[1])
+  for (const field of [manifest.name, manifest.description]) {
+    keys.push(/^__MSG_(\w+)__$/.exec(field)[1])
+  }
+  for (const [, id] of popup.matchAll(/(?:data-tab|data-action|<label for|<input\s+id)="([^"]+)"/g)) {
+    const key = id.replace(/-/g, '_')
+    keys.push(`label_${key}`, `hint_${key}`)
+  }
+  for (const key of keys) {
+    assert.ok(english[key]?.message && spanish[key]?.message, key)
+  }
+})
+
+test('Spanish feed and job filters use the page dictionary, not the browser UI language', () => {
+  const es = JSON.parse(readRepoFile('src', 'locales', 'es.json'))
+  const config = { 'hide-liked': true, 'hide-by-age': 'week', 'hide-promoted-jobs': true }
+  const spanish = getFeedMatchers(config, es)
+  const english = getFeedMatchers(config)
+  const liked = createMockPost({ textContent: 'A Ana le gusta esto' })
+  assert.equal(matchesFeedPost(liked, spanish), true)
+  assert.equal(matchesFeedPost(liked, english), false)
+  for (const [timestamp, expected] of [['1 sem. •', false], ['2 semanas •', true], ['1 mes •', true], ['3 días •', false]]) {
+    assert.equal(matchesFeedPost(createMockPost({ textContent: timestamp }), spanish), expected, timestamp)
+  }
+  const ad = createMockPost({ ariaLabels: ['Publicación patrocinada'] })
+  assert.equal(isPromotedPost(ad, spanish.promotedLabels), true)
+  assert.equal(isPromotedPost(ad, english.promotedLabels), false)
+  assert.equal(isPromotedPost(createMockPost({ labels: ['Diseñamos una campaña de publicidad.'] }), spanish.promotedLabels), false)
+  assert.ok(getJobKeywords(config, es.promotedJobLabels).includes('promocionado'))
+  assert.ok(!getJobKeywords(config).includes('promocionado'))
+})
 
 test('every popup setting control has a default in service_worker.js and a dispatch key in index.js', () => {
   const popupHtml = readRepoFile('src', 'popup', 'popup.html')
@@ -138,6 +177,87 @@ test('anonymized LinkedIn DOM fixtures match feed and promoted filters as expect
   })
   assert.equal(
     matchesFeedPost(LINKEDIN_FIXTURES.likedRepost(), socialMatchers),
+    true
+  )
+})
+
+test('feed keyword case and body scope are independent and off by default', () => {
+  const post = LINKEDIN_FIXTURES.keywordPost()
+  const matches = (keywords, options = {}) =>
+    matchesFeedPost(
+      post,
+      getFeedMatchers({ 'feed-keywords': keywords, ...options })
+    )
+  const bodyOnly = { 'feed-keywords-content-only': true }
+  const matchCase = { 'feed-keywords-case-sensitive': true }
+
+  assert.equal(matches('hiring'), true)
+  assert.equal(matches('hiring', matchCase), false)
+  assert.equal(matches('Hiring', matchCase), true)
+  assert.equal(matches('hiring, Like, see more', bodyOnly), false)
+  assert.equal(matches('learning c++ today', bodyOnly), true)
+  assert.equal(matches('c++', { ...bodyOnly, ...matchCase }), false)
+  assert.equal(matches('c++, C++', { ...bodyOnly, ...matchCase }), true)
+  assert.equal(matches('C.+', bodyOnly), false)
+
+  const missingBody = createMockPost({
+    textContent: 'C++',
+    matchedSelectors: ['video'],
+  })
+  assert.equal(
+    matchesFeedPost(
+      missingBody,
+      getFeedMatchers({ ...bodyOnly, 'feed-keywords': 'C++' })
+    ),
+    false
+  )
+  assert.equal(
+    matchesFeedPost(
+      missingBody,
+      getFeedMatchers({ ...bodyOnly, 'hide-videos': true })
+    ),
+    true
+  )
+})
+
+test('connection filters match activity headers, not author badges, prose, or comments', () => {
+  const commented = getFeedMatchers({ 'hide-commented-on': true })
+  const followed = getFeedMatchers({ 'hide-followed': true })
+  const post = LINKEDIN_FIXTURES.activityPost
+  for (const activity of ['COMMENTED', 'commented\u00a0on this']) {
+    assert.equal(matchesFeedPost(post(activity), commented), true)
+    assert.equal(matchesFeedPost(post(activity), followed), false)
+  }
+  for (const activity of [
+    'follows Alex',
+    'is\u00a0following Alex',
+    'followed Alex',
+  ]) {
+    assert.equal(matchesFeedPost(post(activity), followed), true)
+    assert.equal(matchesFeedPost(post(activity), commented), false)
+  }
+  assert.equal(matchesFeedPost(post('Following'), followed), false)
+  assert.equal(matchesFeedPost(post('unfollowed Alex'), followed), false)
+  const ordinary = createMockPost({
+    textContent:
+      'Alex • Following. I commented on this after following the discussion. Sam follows Alex.',
+  })
+  assert.equal(matchesFeedPost(ordinary, commented), false)
+  assert.equal(matchesFeedPost(ordinary, followed), false)
+
+  const es = JSON.parse(readRepoFile('src', 'locales', 'es.json'))
+  assert.equal(
+    matchesFeedPost(
+      post('ha comentado'),
+      getFeedMatchers({ 'hide-commented-on': true }, es)
+    ),
+    true
+  )
+  assert.equal(
+    matchesFeedPost(
+      post('sigue a Alex'),
+      getFeedMatchers({ 'hide-followed': true }, es)
+    ),
     true
   )
 })

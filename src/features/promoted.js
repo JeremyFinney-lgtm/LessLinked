@@ -1,33 +1,36 @@
 import { PROMOTED_LABELS, PROMOTED_SELECTOR } from '../constants.js'
 
-const PROMOTED_LABEL_SET = new Set(PROMOTED_LABELS)
-const MAX_PROMOTED_LABEL_LENGTH = Math.max(
-  ...PROMOTED_LABELS.map((label) => label.length)
-)
+const labelMatchers = new WeakMap()
 
-const normalizeLabel = (text) => {
+const normalizeLabel = (text, maxLength) => {
   if (!text) return ''
 
   const trimmed = text.trim()
-  if (!trimmed || trimmed.length > MAX_PROMOTED_LABEL_LENGTH * 2) return ''
+  if (!trimmed || trimmed.length > maxLength * 2) return ''
 
   return trimmed.replace(/\s+/g, ' ').toLowerCase()
 }
 
-const isPromotedLabel = (text) => {
-  const normalized = normalizeLabel(text)
-  return normalized !== '' && PROMOTED_LABEL_SET.has(normalized)
+const getLabelMatcher = (labels) => {
+  if (!labelMatchers.has(labels)) {
+    const exact = new Set(labels)
+    const maxLength = Math.max(...labels.map((label) => label.length))
+    labelMatchers.set(labels, {
+      exact,
+      maxLength,
+      isPromotedLabel: (text) => exact.has(normalizeLabel(text, maxLength)),
+    })
+  }
+  return labelMatchers.get(labels)
 }
 
-const isPromotedPrefix = (normalized) =>
-  normalized.length > 0 &&
-  normalized.length < MAX_PROMOTED_LABEL_LENGTH &&
-  PROMOTED_LABELS.some((label) => label.startsWith(normalized))
-
-export const isPromotedPost = (post) => {
+export const isPromotedPost = (post, labels = PROMOTED_LABELS) => {
   if (post.matches?.(PROMOTED_SELECTOR) || post.querySelector?.(PROMOTED_SELECTOR)) {
     return true
   }
+
+  const { exact, maxLength, isPromotedLabel } = getLabelMatcher(labels)
+  if (isPromotedLabel(post.getAttribute?.('aria-label'))) return true
 
   if (
     typeof document !== 'undefined' &&
@@ -45,12 +48,12 @@ export const isPromotedPost = (post) => {
     let textNode
 
     while ((textNode = walker.nextNode())) {
-      const normalized = normalizeLabel(textNode.nodeValue)
+      const normalized = normalizeLabel(textNode.nodeValue, maxLength)
       if (!normalized) continue
-      if (PROMOTED_LABEL_SET.has(normalized)) return true
+      if (exact.has(normalized)) return true
 
       // Only inspect parent textContent when a short text node is a prefix of a promoted label (e.g. split spans)
-      if (isPromotedPrefix(normalized)) {
+      if (normalized.length < maxLength && labels.some((label) => label.startsWith(normalized))) {
         let ancestor = textNode.parentElement
         for (let depth = 0; depth < 2 && ancestor && ancestor !== post; depth++) {
           if (!checkedAncestors.has(ancestor)) {

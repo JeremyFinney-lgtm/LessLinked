@@ -21,6 +21,8 @@ const FEED_KEYS = [
   'hide-whole-feed',
   'hide-by-age',
   'feed-keywords',
+  'feed-keywords-case-sensitive',
+  'feed-keywords-content-only',
   'hide-shared',
   'hide-videos',
   'hide-liked',
@@ -111,7 +113,7 @@ const doIt = async (config) => {
     sharedChanged ||
     hasAnyKeyChanged(config, prevConfig, FEED_KEYS)
   ) {
-    doFeed(checkNeedUpdate, enabled, mode, config)
+    doFeed(checkNeedUpdate, enabled, mode, config, translations)
   }
 
   if (
@@ -119,7 +121,7 @@ const doIt = async (config) => {
     sharedChanged ||
     hasAnyKeyChanged(config, prevConfig, JOBS_KEYS)
   ) {
-    doJobs(checkNeedUpdate, enabled, mode, config)
+    doJobs(checkNeedUpdate, enabled, mode, config, translations)
   }
 
   if (
@@ -186,20 +188,19 @@ chrome.runtime.onMessage.addListener((req, sender, sendResponse) => {
 
   // Only accept commands from this extension's UI/background pages, not web pages or content scripts
   if (sender?.id !== chrome.runtime.id || sender.tab) {
-    sendResponse({ ok: false, message: 'Unauthorized message sender.' })
+    sendResponse({ ok: false, message: chrome.i18n.getMessage('unauthorizedSender') })
     return false
   }
 
   if (!window.location.pathname.startsWith(FOLLOW_PAGE_URL)) {
-    const message =
-      'Navigate to your LinkedIn Following page (/mynetwork/network-manager/people-follow) and click Unfollow visible accounts again.'
+    const message = chrome.i18n.getMessage('openFollowing')
     showToast(message)
     sendResponse({ ok: false, message })
     return false
   }
 
   if (unfollowInFlight) {
-    const message = 'LessLinked: Unfollow is already running.'
+    const message = chrome.i18n.getMessage('unfollowRunning')
     sendResponse({ ok: false, message })
     return false
   }
@@ -207,16 +208,16 @@ chrome.runtime.onMessage.addListener((req, sender, sendResponse) => {
   unfollowInFlight = true
   ;(async () => {
     try {
-      const count = await unfollowAll()
-      const message =
-        count > 0
-          ? `LessLinked: Unfollowed ${count} accounts.`
-          : 'LessLinked: No follow buttons found to unfollow.'
+      const { unfollowPrefixes } = await ensureTranslations()
+      const count = await unfollowAll({ unfollowPrefixes })
+      const message = count > 1
+        ? chrome.i18n.getMessage('unfollowMany', String(count))
+        : chrome.i18n.getMessage(count === 1 ? 'unfollowOne' : 'unfollowNone')
       showToast(message)
       sendResponse({ ok: true, count, message })
     } catch (error) {
       console.error('LessLinked: Unfollow All failed:', error)
-      sendResponse({ ok: false, message: 'Failed to unfollow accounts.' })
+      sendResponse({ ok: false, message: chrome.i18n.getMessage('unfollowFailed') })
     } finally {
       unfollowInFlight = false
     }

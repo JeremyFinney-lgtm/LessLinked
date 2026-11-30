@@ -57,12 +57,13 @@
       class="notification is-warning is-light mx-4 mb-3 is-hidden"
       role="alert"
     >
-      <p class="is-size-7 mb-2">
+      <p class="is-size-7 mb-2" data-i18n="permissionNotice">
         LinkedIn site access is not granted yet. Grant access so LessLinked can
         filter your feed.
       </p>
       <button
         id="grant-host-permission"
+        data-i18n="grantAccess"
         type="button"
         class="button is-warning is-small is-fullwidth"
       >
@@ -87,7 +88,7 @@
             />
             <h1 class="title is-3 mb-0">LessLinked</h1>
           </div>
-          <p class="subtitle is-6 has-text-grey mt-1">
+          <p class="subtitle is-6 has-text-grey mt-1" data-i18n="subtitle">
             Calm, focused LinkedIn feed filter
           </p>
         </div>
@@ -125,23 +126,22 @@
 
         <div class="content has-text-centered is-size-7 has-text-grey mt-5">
           <p>
-            <strong>LessLinked</strong> — Feed Filter and Customizer for
-            LinkedIn. Licensed under
+            <strong>LessLinked</strong> <span data-i18n="aboutLicense">— Feed Filter and Customizer for LinkedIn. Licensed under</span>
             <a
               href="https://opensource.org/licenses/MIT"
               target="_blank"
               rel="noopener noreferrer"
               >MIT</a
-            >. Forked from
+            >. <span data-i18n="aboutFork">Forked from</span>
             <a
               href="https://github.com/njelich/LinkOff"
               target="_blank"
               rel="noopener noreferrer"
               >LinkOff</a
             >
-            by Noah Jelich.
+            <span data-i18n="aboutAuthor">by Noah Jelich.</span>
           </p>
-          <p class="ll-hover-hint">
+          <p class="ll-hover-hint" data-i18n="hoverHint">
             Hover over any option for a description of what it does.
           </p>
         </div>
@@ -165,7 +165,7 @@
         <label for="sort-by-recent">Sort posts by recent</label>
       </div>
 
-      <div class="divider">Hide posts by content</div>
+      <div class="divider" data-i18n="contentHeading">Hide posts by content</div>
 
       <div class="columns is-mobile">
         <div class="column is-half">
@@ -231,7 +231,7 @@
         </div>
       </div>
 
-      <div class="divider">Hide posts by author</div>
+      <div class="divider" data-i18n="authorHeading">Hide posts by author</div>
 
       <div class="columns is-mobile">
         <div class="column is-half">
@@ -262,11 +262,11 @@
         </div>
       </div>
 
-      <div class="divider">Hide by keywords</div>
+      <div class="divider" data-i18n="keywordHeading">Hide by keywords</div>
 
       <div
         class="field menu-item"
-        data-description="Hide any feed post whose text contains one of these words or phrases (case-insensitive). Press Enter after each keyword."
+        data-description="Hide posts containing any of these words or phrases. Press Enter after each keyword."
       >
         <input
           id="hide-by-keywords"
@@ -276,7 +276,22 @@
         />
       </div>
 
-      <div class="divider">Hide posts by network activity</div>
+      <div
+        class="field menu-item"
+        data-description="Match uppercase and lowercase letters exactly in feed keywords."
+      >
+        <input id="feed-keywords-case-sensitive" class="switch is-rounded" type="checkbox" />
+        <label for="feed-keywords-case-sensitive">Match case</label>
+      </div>
+      <div
+        class="field menu-item"
+        data-description="Search only the post body for keywords, not author details, comments, or buttons."
+      >
+        <input id="feed-keywords-content-only" class="switch is-rounded" type="checkbox" />
+        <label for="feed-keywords-content-only">Search post text only</label>
+      </div>
+
+      <div class="divider" data-i18n="networkHeading">Hide posts by network activity</div>
 
       <div
         class="field menu-item"
@@ -326,7 +341,7 @@
         <label for="hide-followed">Hide posts from connections' follows</label>
       </div>
 
-      <div class="divider">Other</div>
+      <div class="divider" data-i18n="otherHeading">Other</div>
 
       <div
         class="field menu-item"
@@ -347,12 +362,12 @@
         </label>
         <div class="is-pulled-right select is-small">
           <select id="hide-by-age">
-            <option value="disabled">Disabled</option>
-            <option value="hour">an hour</option>
-            <option value="day">a day</option>
-            <option value="week">a week</option>
-            <option value="month">a month</option>
-            <option value="year">a year</option>
+            <option value="disabled" data-i18n="ageDisabled">Disabled</option>
+            <option value="hour" data-i18n="ageHour">an hour</option>
+            <option value="day" data-i18n="ageDay">a day</option>
+            <option value="week" data-i18n="ageWeek">a week</option>
+            <option value="month" data-i18n="ageMonth">a month</option>
+            <option value="year" data-i18n="ageYear">a year</option>
           </select>
         </div>
       </div>
@@ -367,7 +382,7 @@
         <label for="hide-promoted-jobs">Hide promoted</label>
       </div>
 
-      <div class="divider">Hide jobs by keywords</div>
+      <div class="divider" data-i18n="jobsKeywordHeading">Hide jobs by keywords</div>
 
       <div
         class="field menu-item"
@@ -383,7 +398,7 @@
     </div>
 
     <div id="Misc" class="px-4 pb-4 content-tab" role="tabpanel">
-      <div class="divider">Actions</div>
+      <div class="divider" data-i18n="actionsHeading">Actions</div>
 
       <div
         class="field menu-item"
@@ -405,7 +420,7 @@
         ></p>
       </div>
 
-      <div class="divider">Sidebar &amp; page elements</div>
+      <div class="divider" data-i18n="sidebarHeading">Sidebar &amp; page elements</div>
 
       <div
         class="field menu-item"
@@ -471,6 +486,6 @@
     </div>
 
     <script src="../lib/tagify.min.js" defer></script>
-    <script src="popup.js" type="module"></script>
+    <script src="popup.js" defer></script>
   </body>
 </html>

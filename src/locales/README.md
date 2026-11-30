@@ -13,7 +13,7 @@ Hebrew) since that's what the `lang` attribute uses.
 
 ## Structure
 
-Each key matches a popup checkbox `id`; its value is an **array of substrings**
+For sidebar filters, each key matches a popup checkbox `id`; its value is an **array of substrings**
 of that section's on-screen title. An element matches if its text contains any
 entry in the array (matched with `includes()`), so a section can have several
 possible titles:
@@ -37,4 +37,13 @@ possible titles:
   string since it's a selector, not a match list).
 - An empty array (`[]`) means that language isn't translated yet.
 
-`en.json` is canonical — copy its keys when adding a language.
+English and Spanish have populated page dictionaries. Spanish also supplies
+feed activity phrases, relative time units, promoted post/job labels, and
+explicit Unfollow button label prefixes. Only add an Unfollow prefix if it
+identifies an action to **stop** following, never a generic Follow button.
+English defaults for those matchers remain in the feature code.
+
+These are LinkedIn page labels, not extension UI translations. The latter live
+in the native [English](../../_locales/en/messages.json) and
+[Spanish](../../_locales/es/messages.json) message catalogs and are selected
+by the browser. The two languages can differ.

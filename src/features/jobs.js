@@ -10,30 +10,32 @@ import {
 const JOB_SELECTOR = JOB_SELECTORS.join(',')
 
 let currentConfig
+let currentPromotedLabels
 let currentMode = 'hide'
 let cachedConfig = null
+let cachedPromotedLabels
 let cachedMatcher = null
 let hasHiddenJobs = false
 const evaluatedJobs = new WeakMap()
 
-export const getJobKeywords = (config) => {
+export const getJobKeywords = (config, promotedLabels = ['promoted']) => {
   const jobKeywords = parseKeywords(config['job-keywords']).map((keyword) =>
     keyword.toLowerCase()
   )
 
   if (config['hide-promoted-jobs']) {
-    jobKeywords.push('promoted')
+    jobKeywords.push(...promotedLabels)
   }
 
   return jobKeywords
 }
 
 const getJobMatcher = (config) => {
-  if (config && config === cachedConfig && cachedMatcher) {
+  if (config && config === cachedConfig && cachedPromotedLabels === currentPromotedLabels && cachedMatcher) {
     return cachedMatcher
   }
 
-  const keywords = getJobKeywords(config)
+  const keywords = getJobKeywords(config, currentPromotedLabels)
   const regex = keywords.length
     ? new RegExp(keywords.map(escapeRegExp).join('|'), 'i')
     : null
@@ -41,6 +43,7 @@ const getJobMatcher = (config) => {
 
   if (config) {
     cachedConfig = config
+    cachedPromotedLabels = currentPromotedLabels
     cachedMatcher = matcher
   }
 
@@ -102,8 +105,9 @@ export const refreshJobs = (dirtyJobs = null) => {
   applyJobFilters(currentConfig, currentMode, true, dirtyJobs)
 }
 
-export default (_checkNeedUpdate, enabled, mode, config) => {
+export default (_checkNeedUpdate, enabled, mode, config, translations) => {
   currentConfig = config
+  currentPromotedLabels = translations?.promotedJobLabels
   currentMode = mode
 
   if (!enabled) {

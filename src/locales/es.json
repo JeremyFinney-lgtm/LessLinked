@@ -1,13 +1,31 @@
 {
-  "hide-profile-counters": [],
-  "hide-follow-recommendations": [],
-  "hide-news": [],
+  "hide-profile-counters": ["Visualizaciones del perfil", "Visitas al perfil", "Impresiones de la publicación"],
+  "hide-follow-recommendations": ["Añadir a tu feed", "Agregar a tu feed", "Añade a tu feed"],
+  "hide-news": ["LinkedIn Noticias", "Noticias de LinkedIn"],
   "hide-premium": {
-    "top": [],
-    "sidebar": []
+    "top": ["Probar Premium", "Prueba Premium", "Vuelve a probar Premium"],
+    "sidebar": ["Probar Premium", "Prueba Premium", "Vuelve a probar Premium"]
   },
-  "hide-games": [],
+  "hide-games": ["Juegos de hoy"],
   "common": {
-    "sidebar": ""
-  }
+    "sidebar": "Barra lateral"
+  },
+  "feedActivity": {
+    "hide-shared": ["ha compartido esto", "ha compartido esta publicación", "ha vuelto a publicar", "ha republicado esto"],
+    "hide-followed": ["sigue a", "siguen a"],
+    "hide-liked": ["le gusta esto", "les gusta esto", "ha recomendado esto"],
+    "hide-other-reactions": ["le encanta esto", "celebra esto", "apoya esto", "le parece interesante", "le parece divertido"],
+    "hide-commented-on": ["ha comentado", "han comentado", "comentó"],
+    "hide-suggested": ["Sugerido para ti", "Sugerida para ti", "Recomendado para ti", "Publicación sugerida"]
+  },
+  "ageUnits": {
+    "hour": ["h", "hora", "horas"],
+    "day": ["d", "día", "días"],
+    "week": ["sem", "semana", "semanas"],
+    "month": ["mes", "meses"],
+    "year": ["a", "año", "años"]
+  },
+  "promotedLabels": ["promocionado", "promocionada", "patrocinado", "patrocinada", "publicidad", "anuncio", "publicación promocionada", "publicación patrocinada"],
+  "promotedJobLabels": ["promocionado", "promocionada", "patrocinado", "patrocinada"],
+  "unfollowPrefixes": ["Dejar de seguir a ", "Haz clic para dejar de seguir a ", "Haz clic para ya no seguir a "]
 }

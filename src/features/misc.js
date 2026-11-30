@@ -227,13 +227,17 @@ export const unfollowAll = async ({
   maxPasses = 50,
   clickDelayMs = 100,
   scrollDelayMs = 1000,
+  unfollowPrefixes,
 } = {}) => {
   const clicked = new WeakSet()
   let unfollowedCount = 0
+  const selector = unfollowPrefixes
+    ? unfollowPrefixes.map((prefix) => `button[aria-label^="${CSS.escape(prefix)}" i]`).join(',')
+    : UNFOLLOW_ALL_BUTTON_SELECTOR
 
   for (let pass = 0; pass < maxPasses; pass++) {
     const buttons = Array.from(
-      document.querySelectorAll(UNFOLLOW_ALL_BUTTON_SELECTOR) || []
+      document.querySelectorAll(selector) || []
     ).filter((button) => !clicked.has(button))
 
     if (!buttons.length) break

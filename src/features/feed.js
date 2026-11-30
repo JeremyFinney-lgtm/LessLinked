@@ -1,26 +1,23 @@
 import {
+  ACTIVITY_HEADER_SELECTOR,
   BY_COMPANIES_KEYWORD,
   BY_COMPANIES_SELECTOR,
   BY_PEOPLE_KEYWORD,
   BY_PEOPLE_SELECTOR,
   CAROUSEL_KEYWORD,
   CAROUSEL_SELECTOR,
-  COMMENTED_ON_KEYWORD,
+  DEFAULT_FEED_ACTIVITY,
   DROPDOWN_TRIGGER_SELECTOR,
   FEED_SELECTOR,
-  FOLLOWED_KEYWORD,
   IMAGE_KEYWORD,
   IMAGE_SELECTOR,
-  LIKED_KEYWORDS,
   LINKS_KEYWORD,
   LINKS_SELECTOR,
-  OTHER_REACTIONS_KEYWORDS,
   POLLS_KEYWORD,
   POLLS_SELECTOR,
+  POST_CONTENT_SELECTOR,
   POST_SELECTOR,
   RECENT_OPTION_SELECTOR,
-  SHARED_KEYWORD,
-  SUGGESTED_KEYWORD,
   VIDEO_KEYWORD,
   VIDEO_SELECTOR,
 } from '../constants.js'
@@ -43,102 +40,28 @@ const LONG_TASK_BUDGET_MS = 50
 
 let postCountPrompted = false
 let currentConfig
+let currentTranslations
 let currentMode = 'hide'
 let sortAttemptedUrl = null
 let sortPending = false
 let sortPendingAttempts = 0
 let cachedMatchersConfig = null
+let cachedTranslations
 let cachedMatchers = null
 let feedRunId = 0
 const evaluatedPosts = new WeakMap()
 
-const handleAgeFiltering = (keywords, age) => {
-  const ageKeywords = {
-    hour: 'h •',
-    day: 'd •',
-    week: 'w •',
-    month: 'mo •',
-    year: 'y •',
-  }
-
-  const hideByHour = (shouldLoop = true) => {
-    if (shouldLoop) {
-      for (let x = 2; x <= 24; x++) {
-        keywords.push(`${x}${ageKeywords.hour}`)
-      }
-    } else {
-      keywords.push(`${ageKeywords.hour}`)
-    }
-
-    hideByDay(false)
-  }
-
-  const hideByDay = (shouldLoop) => {
-    if (shouldLoop) {
-      for (let x = 2; x <= 30; x++) {
-        keywords.push(`${x}${ageKeywords.day}`)
-      }
-    } else {
-      keywords.push(`${ageKeywords.day}`)
-    }
-
-    hideByWeek(false)
-  }
-
-  const hideByWeek = (shouldLoop) => {
-    if (shouldLoop) {
-      for (let x = 2; x <= 4; x++) {
-        keywords.push(`${x}${ageKeywords.week}`)
-      }
-    } else {
-      keywords.push(`${ageKeywords.week}`)
-    }
-
-    hideByMonth(false)
-  }
-
-  const hideByMonth = (shouldLoop) => {
-    if (shouldLoop) {
-      for (let x = 2; x <= 12; x++) {
-        keywords.push(`${x}${ageKeywords.month}`)
-      }
-    } else {
-      keywords.push(`${ageKeywords.month}`)
-    }
-    hideByYear(false)
-  }
-
-  const hideByYear = (shouldLoop) => {
-    if (shouldLoop) {
-      for (let x = 2; x <= 5; x++) {
-        keywords.push(`${x}${ageKeywords.year}`)
-      }
-    } else {
-      keywords.push(`${ageKeywords.year}`)
-    }
-  }
-
-  switch (age) {
-    case 'hour':
-      hideByHour(true)
-      break
-
-    case 'day':
-      hideByDay(true)
-      break
-
-    case 'week':
-      hideByWeek(true)
-      break
-
-    case 'month':
-      hideByMonth(true)
-      break
-
-    case 'year':
-      hideByYear(true)
-      break
-  }
+const defaultAgeUnits = { hour: ['h'], day: ['d'], week: ['w'], month: ['mo'], year: ['y'] }
+const agePattern = (age, units = defaultAgeUnits) => {
+  const keys = Object.keys(defaultAgeUnits)
+  const start = keys.indexOf(age)
+  if (start === -1) return ''
+  const patterns = keys.slice(start).map((key, index) => {
+    // At the selected unit, one is the boundary; all larger units qualify.
+    const number = index === 0 ? '(?:[2-9]|[1-9]\\d+)' : '[1-9]\\d*'
+    return `${number}\\s*(?:${units[key].map(escapeRegExp).join('|')})`
+  })
+  return `(?:^|\\D)(?:${patterns.join('|')})\\.?\\s*[•·]`
 }
 
 const buildAlternationRegex = (terms, flags = '') => {
@@ -146,23 +69,16 @@ const buildAlternationRegex = (terms, flags = '') => {
   return new RegExp(terms.map(escapeRegExp).join('|'), flags)
 }
 
-export const getFeedMatchers = (config) => {
-  if (config && config === cachedMatchersConfig && cachedMatchers) {
+export const getFeedMatchers = (config, translations) => {
+  if (config === cachedMatchersConfig && translations === cachedTranslations && cachedMatchers) {
     return cachedMatchers
   }
 
-  const userKeywords = parseKeywords(config['feed-keywords']).map((keyword) =>
-    keyword.toLowerCase()
-  )
+  const userKeywords = parseKeywords(config['feed-keywords'])
+  const headerKeywords = []
   const textKeywords = []
   const markupSelectors = []
   const markupKeywords = []
-
-  const hideByAge = config['hide-by-age']
-
-  if (hideByAge && hideByAge !== 'disabled') {
-    handleAgeFiltering(textKeywords, hideByAge)
-  }
 
   if (config['hide-carousels']) {
     markupSelectors.push(CAROUSEL_SELECTOR)
@@ -193,29 +109,73 @@ export const getFeedMatchers = (config) => {
     markupKeywords.push(BY_PEOPLE_KEYWORD)
   }
 
-  if (config['hide-shared']) textKeywords.push(SHARED_KEYWORD)
-  if (config['hide-followed']) textKeywords.push(FOLLOWED_KEYWORD)
-  if (config['hide-liked']) textKeywords.push(...LIKED_KEYWORDS)
-  if (config['hide-other-reactions']) {
-    textKeywords.push(...OTHER_REACTIONS_KEYWORDS)
+  for (const [key, words] of Object.entries(translations?.feedActivity || DEFAULT_FEED_ACTIVITY)) {
+    if (!config[key]) continue
+    if (key === 'hide-commented-on' || key === 'hide-followed') {
+      headerKeywords.push(...words)
+    } else {
+      textKeywords.push(...words)
+    }
   }
-  if (config['hide-commented-on']) textKeywords.push(COMMENTED_ON_KEYWORD)
-  if (config['hide-suggested']) textKeywords.push(SUGGESTED_KEYWORD)
+  const textPatterns = textKeywords.map(escapeRegExp)
+  const age = agePattern(config['hide-by-age'], translations?.ageUnits)
+  if (age) textPatterns.push(age)
+  const headerPattern = headerKeywords
+    .map((word) => escapeRegExp(word.trim()))
+    .join('|')
 
   const matchers = {
     userKeywords,
     markupKeywords: [...textKeywords, ...markupKeywords],
     markupSelector: markupSelectors.join(','),
-    userKeywordRegex: buildAlternationRegex(userKeywords, 'i'),
-    textRegex: buildAlternationRegex(textKeywords),
+    userKeywordRegex: buildAlternationRegex(
+      userKeywords,
+      config['feed-keywords-case-sensitive'] ? '' : 'i'
+    ),
+    contentOnly: config['feed-keywords-content-only'],
+    headerRegex: headerPattern
+      ? new RegExp(`(?:^|\\s)(?:${headerPattern})(?=$|\\s|[.,!?:;])`, 'i')
+      : null,
+    textRegex: textPatterns.length ? new RegExp(textPatterns.join('|'), translations?.feedActivity ? 'i' : '') : null,
+    promotedLabels: translations?.promotedLabels,
   }
 
   if (config) {
     cachedMatchersConfig = config
+    cachedTranslations = translations
     cachedMatchers = matchers
   }
 
   return matchers
+}
+
+// Read authored text and inline links, not LinkedIn's embedded "see more" button.
+const getContentText = (post) => {
+  const body = post.querySelector?.(POST_CONTENT_SELECTOR)
+  if (!body) return ''
+
+  const parts = []
+  const readNode = (node) => {
+    if (node.nodeType === 3) {
+      parts.push(node.nodeValue)
+    } else if (node.nodeType === 1 && !node.matches('button, [role="button"]')) {
+      if (node.tagName === 'BR') parts.push(' ')
+      else node.childNodes.forEach(readNode)
+    }
+  }
+  readNode(body)
+  return parts.join('')
+}
+
+const matchesActivityHeader = (post, regex) => {
+  const marker = post.querySelector?.(ACTIVITY_HEADER_SELECTOR)
+  if (!marker) return false
+  // SDUI may mark only the actor link, with the verb in a sibling text node.
+  const header = marker.closest('p') || marker
+  const words = Array.from(header.childNodes, (node) =>
+    node.nodeType === 8 ? '' : node.textContent
+  )
+  return regex.test(words.join(' ').replace(/\s+/g, ' '))
 }
 
 export const matchesFeedPost = (post, matchers) => {
@@ -233,9 +193,21 @@ export const matchesFeedPost = (post, matchers) => {
     }
   }
 
-  if (matchers.userKeywordRegex || matchers.textRegex) {
+  if (matchers.headerRegex && matchesActivityHeader(post, matchers.headerRegex)) {
+    return true
+  }
+
+  if (
+    matchers.contentOnly &&
+    matchers.userKeywordRegex?.test(getContentText(post))
+  ) {
+    return true
+  }
+
+  const wholePostKeywords = !matchers.contentOnly && matchers.userKeywordRegex
+  if (wholePostKeywords || matchers.textRegex) {
     const postText = post.textContent ?? ''
-    if (matchers.userKeywordRegex && matchers.userKeywordRegex.test(postText)) {
+    if (wholePostKeywords && wholePostKeywords.test(postText)) {
       return true
     }
     if (matchers.textRegex && matchers.textRegex.test(postText)) {
@@ -249,7 +221,7 @@ export const matchesFeedPost = (post, matchers) => {
 const evaluateFeedPost = (post, config, mode, matchers) => {
   if (!post || post.dataset?.hidden === 'shown') return
 
-  const promoted = Boolean(config['hide-promoted'] && isPromotedPost(post))
+  const promoted = Boolean(config['hide-promoted'] && isPromotedPost(post, matchers.promotedLabels))
   const matched = promoted || matchesFeedPost(post, matchers)
 
   if (matched) {
@@ -273,9 +245,7 @@ const checkPostCountPrompt = (postsCount, config, mode) => {
     !postCountPrompted
   ) {
     postCountPrompted = true
-    showToast(
-      'Scroll down to start blocking posts (LinkedIn needs at least 10 loaded to load new ones).\n\nTo disable this notice, enable "Hide low-post scroll reminder" under Feed in LessLinked settings.'
-    )
+    showToast(chrome.i18n.getMessage('postCountPrompt'))
   }
 }
 
@@ -287,7 +257,7 @@ const applyFeedFilters = async (
 ) => {
   if (!window.location.pathname.startsWith('/feed/')) return
 
-  const matchers = getFeedMatchers(config)
+  const matchers = getFeedMatchers(config, currentTranslations)
 
   if (incremental && dirtyPosts && dirtyPosts.size > 0) {
     for (const post of dirtyPosts) {
@@ -434,8 +404,9 @@ export const refreshFeed = (dirtyPosts = null) => {
   applyFeedFilters(currentConfig, currentMode, true, dirtyPosts)
 }
 
-export default (_checkNeedUpdate, enabled, mode, config) => {
+export default (_checkNeedUpdate, enabled, mode, config, translations) => {
   currentConfig = config
+  currentTranslations = translations
   currentMode = mode
 
   if (!enabled) {

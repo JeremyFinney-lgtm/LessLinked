@@ -32,7 +32,11 @@ if (fs.existsSync(outputZip)) {
   fs.rmSync(outputZip)
 }
 
-const files = ['manifest.json', ...collectFiles(path.join(repoRoot, 'src'), repoRoot)]
+const files = [
+  'manifest.json',
+  ...collectFiles(path.join(repoRoot, 'src'), repoRoot),
+  ...collectFiles(path.join(repoRoot, '_locales'), repoRoot),
+]
 
 if (process.platform === 'win32') {
   // Use .NET ZipFile with forward-slash entry names so Chrome/Firefox accept the archive
@@ -62,6 +66,7 @@ try {
       outputZip,
       'manifest.json',
       'src',
+      '_locales',
       '-x',
       'src/popup/popup.scss',
       '-x',

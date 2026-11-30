@@ -9,9 +9,7 @@ const selectMessagesForDeletion = async () => {
   )
 
   if (!container) {
-    showToast(
-      'No messages found. Navigate to LinkedIn Messaging and click Select all for deletion again.'
-    )
+    showToast(chrome.i18n.getMessage('noMessages'))
     return
   }
 
@@ -60,7 +58,7 @@ const selectMessagesForDeletion = async () => {
       deadline = performance.now() + LONG_TASK_BUDGET_MS
     }
   }
-  showToast('Click the trash can icon at the top to delete selected messages.')
+  showToast(chrome.i18n.getMessage('deleteSelected'))
 }
 
 // Add message selection button
@@ -81,7 +79,7 @@ export const setupDeleteMessagesButton = () => {
     'artdeco-dropdown__item--is-dropdown',
     'ember-view'
   )
-  selectMenuItem.textContent = 'Select all for deletion (LessLinked)'
+  selectMenuItem.textContent = chrome.i18n.getMessage('selectMessages')
 
   selectMenuItem.addEventListener('click', () => {
     document

@@ -13,8 +13,9 @@ LessLinked cleans and customizes LinkedIn. Filter out clutter, promoted posts, a
 - Option to hide the whole feed
 - Post filtering by content (polls, videos, images, carousels, links, promoted, shared)
 - Hide posts by companies or specific people
-- Filter feed posts and jobs by custom keywords
+- Filter feed posts and jobs by custom keywords. By default, keywords ignore case and search the whole post or job card. For feed posts, enable **Match case**, **Search post text only**, or both.
 - Hide posts shown due to interactions (suggestions, likes, reactions, comments, followed by connections)
+- The comment and follow filters check the activity header, not comments in the thread or the author's “Following” badge.
 - Hide older posts (older than an hour, day, week, month, or year)
 - Select messages for mass deletion (clean your inbox)
 - Bulk unfollow on the LinkedIn Following page
@@ -22,6 +23,14 @@ LessLinked cleans and customizes LinkedIn. Filter out clutter, promoted posts, a
 - Hide follow recommendations, profile counters, notification count, LinkedIn News, Google sign-in prompt, and LinkedIn Premium upsells
 - Gentle mode (dim and collapse matched posts; click to reveal) and Wide mode
 - Completely free, open-source, and local-only (no data collection)
+
+### Languages
+
+The popup, tooltips, and extension messages are available in English and Spanish.
+They follow your browser's display language; other browser languages use English.
+Filters independently use the language of the LinkedIn page, including regional
+Spanish such as `es-ES` and `es-MX`. Your saved settings and custom keywords do
+not change when you switch languages. The standalone popup preview uses English.
 
 ## Development & Local Installation
 
