@@ -19,7 +19,13 @@
     ]
   },
   "hide-games": [
-    "Today's puzzles"
+    "Today's puzzles",
+    "Today’s puzzles",
+    "Today's games",
+    "Today’s games",
+    "LinkedIn Games",
+    "LinkedIn Puzzle Games",
+    "LinkedIn puzzle games"
   ],
   "common": {
     "sidebar": "Sidebar"

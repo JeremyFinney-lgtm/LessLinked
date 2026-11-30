@@ -473,7 +473,8 @@ export const yieldToMain = () => {
 export const getLocaleTranslations = async () => {
   const lang = document.documentElement.lang || DEFAULT_LOCALE
 
-  const locale = lang.toLowerCase().split('-')[0]
+  const baseLanguage = lang.toLowerCase().split('-')[0]
+  const locale = baseLanguage === 'id' ? 'in' : baseLanguage
 
   if (!SUPPORTED_LOCALES.has(locale)) {
     return loadLocale(DEFAULT_LOCALE)

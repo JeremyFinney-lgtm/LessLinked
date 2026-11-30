@@ -9,7 +9,7 @@ brittle HTML selectors. The extension finds an element by its text content (see
 One JSON file per language, named by the **base language code** (`en.json`,
 `fr.json`, …). `getLocaleTranslations()` reads `<html lang="...">` and loads the matching file — falling back
 to `en.json`. A few names use LinkedIn's legacy codes (`in` Indonesian, `iw`
-Hebrew) since that's what the `lang` attribute uses.
+Hebrew). Both `id` and `in` (including `id-ID`) load `in.json`.
 
 ## Structure
 
@@ -37,13 +37,15 @@ possible titles:
   string since it's a selector, not a match list).
 - An empty array (`[]`) means that language isn't translated yet.
 
-English and Spanish have populated page dictionaries. Spanish also supplies
-feed activity phrases, relative time units, promoted post/job labels, and
-explicit Unfollow button label prefixes. Only add an Unfollow prefix if it
-identifies an action to **stop** following, never a generic Follow button.
-English defaults for those matchers remain in the feature code.
+English, Spanish, Brazilian Portuguese, French, Hindi, German, and Indonesian
+have populated page dictionaries. Non-English dictionaries also supply feed
+activity phrases, relative time units, promoted post/job labels, and Unfollow
+button labels. `ageSuffixes` handles trailing words such as “yang lalu”.
+Use `unfollowPrefixes` when the action precedes the name, or `unfollowSuffixes`
+when it follows. Only match actions to **stop** following, never a generic
+Follow button. English defaults for these matchers remain in the feature code.
 
 These are LinkedIn page labels, not extension UI translations. The latter live
-in the native [English](../../_locales/en/messages.json) and
-[Spanish](../../_locales/es/messages.json) message catalogs and are selected
-by the browser. The two languages can differ.
+in the [browser message catalogs](../../_locales) and are selected by the
+browser. For example, Brazilian Portuguese uses `pt_BR` for the extension UI
+and `pt.json` for LinkedIn pages tagged `pt-BR`. The two languages can differ.

@@ -1,13 +1,29 @@
 {
-  "hide-profile-counters": [],
-  "hide-follow-recommendations": [],
-  "hide-news": [],
+  "hide-profile-counters": ["Profilaufrufe", "Profilbesucher", "Beitragsimpressionen", "Impressionen Ihres Beitrags"],
+  "hide-follow-recommendations": ["Zum Feed hinzufügen", "Ihrem Feed hinzufügen"],
+  "hide-news": ["LinkedIn News", "LinkedIn Nachrichten"],
   "hide-premium": {
-    "top": [],
-    "sidebar": []
+    "top": ["Premium testen", "Premium ausprobieren", "Premium erneut testen"],
+    "sidebar": ["Premium testen", "Premium ausprobieren", "Premium erneut testen"]
   },
-  "hide-games": [],
-  "common": {
-    "sidebar": ""
-  }
+  "hide-games": ["Die heutigen Rätsel", "Rätsel des Tages"],
+  "common": { "sidebar": "Seitenleiste" },
+  "feedActivity": {
+    "hide-shared": ["hat dies repostet", "hat das repostet", "hat diesen Beitrag repostet", "hat dies geteilt"],
+    "hide-followed": ["folgt", "folgen jetzt"],
+    "hide-liked": ["gefällt das", "gefällt dies", "gefällt dieser Beitrag"],
+    "hide-other-reactions": ["applaudiert diesem Beitrag", "unterstützt dies", "findet das interessant", "findet das inspirierend", "findet das lustig"],
+    "hide-commented-on": ["hat dies kommentiert", "hat das kommentiert", "hat diesen Beitrag kommentiert", "hat kommentiert", "haben kommentiert"],
+    "hide-suggested": ["Für Sie vorgeschlagen", "Vorgeschlagener Beitrag"]
+  },
+  "ageUnits": {
+    "hour": ["Std", "Stunde", "Stunden"],
+    "day": ["T", "Tag", "Tage", "Tagen"],
+    "week": ["Wo", "Woche", "Wochen"],
+    "month": ["Mon", "Monat", "Monate", "Monaten"],
+    "year": ["J", "Jahr", "Jahre", "Jahren"]
+  },
+  "promotedLabels": ["anzeige", "gesponsert", "gesponserter beitrag", "beworben"],
+  "promotedJobLabels": ["gesponsert", "anzeige von"],
+  "unfollowSuffixes": [" nicht mehr folgen", " entfolgen"]
 }

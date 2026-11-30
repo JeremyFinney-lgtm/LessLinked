@@ -103,6 +103,8 @@
   "hint_hide_google_integration": { "message": "Remove the 'Continue with Google' sign-in button when present." },
   "label_hide_news": { "message": "Hide LinkedIn News" },
   "hint_hide_news": { "message": "Hide the LinkedIn News module in the right sidebar." },
+  "label_hide_games": { "message": "Hide LinkedIn Games" },
+  "hint_hide_games": { "message": "Remove the puzzle games card from the right sidebar, even in gentle mode." },
   "firstComment": { "message": "Be the first to comment" },
   "firstReaction": { "message": "Be the first to react" },
   "newPostIn": { "message": "New post in" },

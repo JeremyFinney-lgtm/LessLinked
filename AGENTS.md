@@ -9,7 +9,7 @@ LessLinked is a zero-bundler Manifest V3 browser extension (Chrome and Firefox) 
 - **Lint only:** `npm run lint`
 - **Format:** `npm run format`
 - **Rebuild popup CSS:** `npm run css-build` (or watch with `npm start`)
-- **Build release zip (`LessLinked.zip`):** `npm run pack`
+- **Build Chromium, Firefox, and reviewer-source ZIPs in `dist`:** `npm run pack`
 - **Preview popup without loading extension:** open `src/popup/popup.html` directly in a browser (uses a `localStorage` fallback when `chrome.storage` is absent)
 
 Always run `npm run check` before finishing changes.
@@ -32,7 +32,7 @@ Always run `npm run check` before finishing changes.
 - `src/features/message.js` — Bulk "Select all for deletion" menu item on `/messaging/`.
 - `src/popup/popup.html`, `src/popup/popup.js`, `src/popup/popup.scss` — Extension popup UI (compiled into `src/popup/popup.css`).
 - `src/locales/*.json` — 35 locale files for LinkedIn UI text matching.
-- `_locales/{en,es}/messages.json` — browser-language translations for the popup, manifest, and content-script messages. Keep the two catalogs' keys in sync.
+- `_locales/*/messages.json` — browser-language translations for the popup, manifest, and content-script messages. Keep all catalogs' keys and placeholders in sync with English.
 - `test/` — Node built-in tests (`utils.test.js`, `promoted.test.js`, `routes.test.js`, `performance.test.js`, `contracts.test.js`) and anonymized DOM fixtures (`test/fixtures/linkedin-dom.js`).
 
 ## Common Recipes

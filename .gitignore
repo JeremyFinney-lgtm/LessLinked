@@ -3,4 +3,7 @@
 !/.vscode/extensions.json
 !/.vscode/tasks.json
 /LessLinked.zip
+/dist/
+/plan.md
+/CHROMEWEBSTORE.md
 node_modules

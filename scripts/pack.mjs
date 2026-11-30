@@ -1,80 +1,93 @@
 /* eslint-env node */
 
-import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { strToU8, zipSync } from 'fflate'
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const repoRoot = path.resolve(__dirname, '..')
-const outputZip = path.join(repoRoot, 'LessLinked.zip')
+const root = fileURLToPath(new URL('../', import.meta.url))
+const output = process.argv[2] || path.join(root, 'dist')
+const read = (name) => {
+  const file = path.join(root, name)
+  return name.endsWith('.png')
+    ? fs.readFileSync(file)
+    : strToU8(fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n'))
+}
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json')))
+const prefix = `LessLinked-${manifest.version}`
+const files = (names) => Object.fromEntries(names.map((n) => [n, read(n)]))
+const matches = (pattern) =>
+  fs.globSync(pattern, { cwd: root }).map((n) => n.split(path.sep).join('/'))
 
-const EXCLUDED_RELATIVE_PATHS = new Set([
-  'src/popup/popup.scss',
-  'src/locales/README.md',
+// Take the runtime entry points from the manifest, not from a recursive repo ZIP.
+const runtime = files([
+  ...Object.values(manifest.icons),
+  ...manifest.content_scripts.flatMap(({ js, css }) => [...js, ...css]),
+  ...manifest.web_accessible_resources.flatMap(({ resources }) =>
+    resources.flatMap(matches)
+  ),
+  ...matches('_locales/*/messages.json'),
+  manifest.background.service_worker,
+  ...manifest.background.scripts,
+  manifest.action.default_popup,
+  'src/popup/popup.css',
+  'src/popup/popup.js',
+  'src/icons/info.svg',
+  'src/lib/tagify.min.js',
+  'LICENSE',
 ])
 
-const collectFiles = (dir, baseDir) => {
-  const results = []
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const fullPath = path.join(dir, entry.name)
-    const relPath = path.relative(baseDir, fullPath).replace(/\\/g, '/')
-    if (entry.isDirectory()) {
-      results.push(...collectFiles(fullPath, baseDir))
-    } else if (!EXCLUDED_RELATIVE_PATHS.has(relPath)) {
-      results.push(relPath)
-    }
-  }
-  return results
+const notices = {}
+for (const pkg of [
+  '@yaireo/tagify',
+  'bulma',
+  'bulma-switch',
+  '@creativebulma/bulma-divider',
+]) {
+  notices[`licenses/${pkg}/LICENSE`] = read(`node_modules/${pkg}/LICENSE`)
 }
 
-if (fs.existsSync(outputZip)) {
-  fs.rmSync(outputZip)
-}
-
-const files = [
-  'manifest.json',
-  ...collectFiles(path.join(repoRoot, 'src'), repoRoot),
-  ...collectFiles(path.join(repoRoot, '_locales'), repoRoot),
-]
-
-if (process.platform === 'win32') {
-  // Use .NET ZipFile with forward-slash entry names so Chrome/Firefox accept the archive
-  const psScript = `
-Add-Type -AssemblyName System.IO.Compression
-Add-Type -AssemblyName System.IO.Compression.FileSystem
-$payload = [Console]::In.ReadToEnd() | ConvertFrom-Json
-$zip = [System.IO.Compression.ZipFile]::Open($payload.outputZip, [System.IO.Compression.ZipArchiveMode]::Create)
-try {
-  foreach ($rel in $payload.files) {
-    $full = Join-Path $payload.repoRoot $rel
-    [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $full, $rel, [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null
-  }
-} finally {
-  $zip.Dispose()
-}
-`
-  execFileSync('powershell', ['-NoProfile', '-Command', psScript], {
-    input: JSON.stringify({ outputZip, repoRoot, files }),
-    stdio: ['pipe', 'inherit', 'inherit'],
-  })
-} else {
-  execFileSync(
-    'zip',
-    [
-      '-r',
-      outputZip,
-      'manifest.json',
-      'src',
-      '_locales',
-      '-x',
-      'src/popup/popup.scss',
-      '-x',
-      'src/locales/README.md',
-    ],
-    { cwd: repoRoot, stdio: 'inherit' }
+function writeZip(target, entries) {
+  const ordered = Object.fromEntries(
+    Object.keys(entries)
+      .sort()
+      .map((n) => [n, entries[n]])
+  )
+  const zip = zipSync(ordered, { level: 9, mtime: new Date(2000, 0, 1) })
+  const name = `${prefix}-${target}.zip`
+  fs.writeFileSync(path.join(output, name), zip)
+  console.log(
+    `${name}: ${Object.keys(ordered).length} files, ${zip.length} bytes`
   )
 }
 
-const sizeKb = (fs.statSync(outputZip).size / 1024).toFixed(1)
-console.log(`Packed ${files.length} files into LessLinked.zip (${sizeKb} KB)`)
+fs.mkdirSync(output, { recursive: true })
+for (const target of ['chromium', 'firefox']) {
+  const variant = structuredClone(manifest)
+  if (target === 'chromium') {
+    delete variant.browser_specific_settings
+    delete variant.background.scripts
+  } else {
+    delete variant.background.service_worker
+  }
+  writeZip(target, {
+    ...runtime,
+    ...notices,
+    'manifest.json': strToU8(JSON.stringify(variant, null, 2) + '\n'),
+  })
+}
+
+const source = { ...runtime }
+delete source['src/popup/popup.css']
+delete source['src/lib/tagify.min.js']
+writeZip('reviewer-source', {
+  ...source,
+  ...files([
+    'manifest.json',
+    'src/popup/popup.scss',
+    'package.json',
+    'yarn.lock',
+    'scripts/pack.mjs',
+    'README.md',
+  ]),
+})

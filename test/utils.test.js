@@ -18,6 +18,7 @@ import {
 } from '../src/utils.js'
 import { getFeedMatchers, matchesFeedPost } from '../src/features/feed.js'
 import { refreshMisc, unfollowAll } from '../src/features/misc.js'
+import { FEED_RAIL_SELECTOR, GAMES_MODULE_SELECTOR } from '../src/constants.js'
 
 test('walks to an existing ancestor', () => {
   const root = {}
@@ -195,6 +196,47 @@ test('refreshMisc restores top premium element at the same ancestor depth it hid
   }
 })
 
+test('sidebar games added after load are hidden in gentle mode and restored independently', () => {
+  const originalDocument = globalThis.document
+  const classes = new Set(['lesslinked-dim'])
+  const card = {
+    classList: {
+      contains: (name) => classes.has(name),
+      add: (name) => classes.add(name),
+      remove: (name) => classes.delete(name),
+    },
+  }
+  const modules = []
+  const rail = {
+    closest: () => null,
+    querySelectorAll: (selector) => selector === GAMES_MODULE_SELECTOR ? modules : [],
+  }
+  globalThis.document = {
+    querySelector: () => null,
+    querySelectorAll: (selector) => {
+      if (selector === FEED_RAIL_SELECTOR) return [rail]
+      if (selector === '.lesslinked-hide-games' && classes.has(selector.slice(1))) return [card]
+      return []
+    },
+  }
+  const translations = { 'hide-premium': {} }
+  const config = { 'hide-games': true }
+  try {
+    refreshMisc('dim', translations, config, true)
+    modules.push(card)
+    refreshMisc('dim', translations, config, true)
+    assert.ok(classes.has('lesslinked-hide-games'))
+
+    refreshMisc('dim', translations, { 'hide-games': false }, true, true)
+    assert.deepEqual([...classes], ['lesslinked-dim'])
+    refreshMisc('dim', translations, config, true)
+    refreshMisc('dim', translations, config, false, true)
+    assert.deepEqual([...classes], ['lesslinked-dim'])
+  } finally {
+    globalThis.document = originalDocument
+  }
+})
+
 test('unfollowAll stops without infinite recursion when buttons stay in the DOM', async () => {
   const originalDocument = globalThis.document
   const originalWindow = globalThis.window
@@ -260,7 +302,7 @@ test('addFilterClasses and removeHideClasses avoid redundant DOM class mutations
   assert.equal(mutations, 0)
 })
 
-test('getLocaleTranslations resolves regional Spanish and falls back to en for invalid page languages', async () => {
+test('getLocaleTranslations resolves regional and legacy page tags and rejects invalid paths', async () => {
   const originalDocument = globalThis.document
   const originalChrome = globalThis.chrome
   const originalFetch = globalThis.fetch
@@ -288,9 +330,14 @@ test('getLocaleTranslations resolves regional Spanish and falls back to en for i
       'moz-extension://test/src/locales/en.json',
     ])
     assert.equal(result.common.sidebar, 'Sidebar')
-    globalThis.document.documentElement.lang = 'es-MX'
-    await getLocaleTranslations()
-    assert.equal(requestedUrls[1], 'moz-extension://test/src/locales/es.json')
+    for (const [lang, file] of [
+      ['es-MX', 'es'], ['pt-BR', 'pt'], ['fr-CA', 'fr'], ['hi-IN', 'hi'],
+      ['de-CH', 'de'], ['id-ID', 'in'], ['in-ID', 'in'],
+    ]) {
+      globalThis.document.documentElement.lang = lang
+      await getLocaleTranslations()
+      assert.equal(requestedUrls.at(-1), `moz-extension://test/src/locales/${file}.json`, lang)
+    }
   } finally {
     globalThis.document = originalDocument
     globalThis.chrome = originalChrome

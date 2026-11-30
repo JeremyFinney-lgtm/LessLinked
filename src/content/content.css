@@ -1,4 +1,5 @@
-.lesslinked-hide[class] {
+.lesslinked-hide[class],
+.lesslinked-hide-games[class] {
   display: none !important;
 }
 

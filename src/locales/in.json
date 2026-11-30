@@ -1,13 +1,30 @@
 {
-  "hide-profile-counters": [],
-  "hide-follow-recommendations": [],
-  "hide-news": [],
+  "hide-profile-counters": ["Pemirsa profil", "Pengunjung profil", "Tayangan postingan"],
+  "hide-follow-recommendations": ["Tambahkan ke feed Anda", "Tambahkan ke beranda Anda"],
+  "hide-news": ["Berita LinkedIn", "LinkedIn News"],
   "hide-premium": {
-    "top": [],
-    "sidebar": []
+    "top": ["Coba Premium", "Coba lagi Premium"],
+    "sidebar": ["Coba Premium", "Coba lagi Premium"]
   },
-  "hide-games": [],
-  "common": {
-    "sidebar": ""
-  }
+  "hide-games": ["Teka-teki hari ini", "Game hari ini"],
+  "common": { "sidebar": "Bilah samping" },
+  "feedActivity": {
+    "hide-shared": ["memposting ulang ini", "memposting ulang postingan ini", "membagikan ulang ini"],
+    "hide-followed": ["mengikuti", "mulai mengikuti"],
+    "hide-liked": ["menyukai ini", "menyukai postingan ini"],
+    "hide-other-reactions": ["merayakan ini", "mendukung ini", "menyukai wawasan ini", "menganggap ini menarik", "menganggap ini lucu"],
+    "hide-commented-on": ["mengomentari", "mengomentari ini", "berkomentar"],
+    "hide-suggested": ["Disarankan untuk Anda", "Disarankan bagi Anda", "Postingan yang disarankan"]
+  },
+  "ageUnits": {
+    "hour": ["j", "jam"],
+    "day": ["h", "hari"],
+    "week": ["mgg", "minggu"],
+    "month": ["bln", "bulan"],
+    "year": ["thn", "tahun"]
+  },
+  "ageSuffixes": ["yang lalu", "lalu"],
+  "promotedLabels": ["dipromosikan", "disponsori", "bersponsor", "postingan bersponsor", "iklan"],
+  "promotedJobLabels": ["dipromosikan", "disponsori", "bersponsor"],
+  "unfollowPrefixes": ["Berhenti mengikuti ", "Klik untuk berhenti mengikuti "]
 }

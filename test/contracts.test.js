@@ -15,12 +15,10 @@ const repoRoot = path.resolve(__dirname, '..')
 const readRepoFile = (...segments) =>
   fs.readFileSync(path.join(repoRoot, ...segments), 'utf8')
 
-test('English and Spanish catalogs cover the manifest, popup controls and tooltips', () => {
+test('browser catalogs translate every message, popup control and tooltip', () => {
   const manifest = JSON.parse(readRepoFile('manifest.json'))
   const popup = readRepoFile('src', 'popup', 'popup.html')
   const english = JSON.parse(readRepoFile('_locales', manifest.default_locale, 'messages.json'))
-  const spanish = JSON.parse(readRepoFile('_locales', 'es', 'messages.json'))
-  assert.deepEqual(Object.keys(spanish).sort(), Object.keys(english).sort())
   const keys = Array.from(popup.matchAll(/data-i18n="([^"]+)"/g), (m) => m[1])
   for (const field of [manifest.name, manifest.description]) {
     keys.push(/^__MSG_(\w+)__$/.exec(field)[1])
@@ -30,7 +28,43 @@ test('English and Spanish catalogs cover the manifest, popup controls and toolti
     keys.push(`label_${key}`, `hint_${key}`)
   }
   for (const key of keys) {
-    assert.ok(english[key]?.message && spanish[key]?.message, key)
+    assert.ok(english[key]?.message, key)
+  }
+  for (const locale of ['en', 'es', 'pt_BR', 'fr', 'hi', 'de', 'id']) {
+    const catalog = JSON.parse(readRepoFile('_locales', locale, 'messages.json'))
+    assert.equal(catalog.uiLanguage.message, locale.replace('_', '-'))
+    assert.deepEqual(Object.keys(catalog).sort(), Object.keys(english).sort(), locale)
+    for (const [key, { message, placeholders }] of Object.entries(catalog)) {
+      assert.ok(message.trim(), `${locale}: ${key}`)
+      assert.deepEqual(message.match(/\$\w+\$/g), english[key].message.match(/\$\w+\$/g), `${locale}: ${key}`)
+      for (const [name, { content }] of Object.entries(english[key].placeholders || {})) {
+        assert.equal(placeholders?.[name]?.content, content, `${locale}: ${key}.${name}`)
+      }
+    }
+  }
+})
+
+test('localized page filters recognize activity, age and sponsorship without matching ordinary prose', () => {
+  for (const [locale, comment, recent, older, sponsored] of [
+    ['pt', 'comentou', '1 sem', '2 semanas', 'Patrocinado'],
+    ['fr', 'a commenté', '1 sem.', 'il y a 2 semaines', 'Sponsorisé'],
+    ['hi', 'ने टिप्पणी की।', '१ सप्ताह पहले', '२० सप्ताह पहले', 'प्रायोजित'],
+    ['de', 'hat dies kommentiert', '1 Wo.', 'vor 2 Wochen', 'Gesponsert'],
+    ['in', 'mengomentari ini', '1 minggu yang lalu', '2 minggu yang lalu', 'Dipromosikan'],
+  ]) {
+    const dict = JSON.parse(readRepoFile('src', 'locales', `${locale}.json`))
+    const config = { 'hide-commented-on': true, 'hide-by-age': 'week', 'hide-promoted-jobs': true }
+    const matchers = getFeedMatchers(config, dict)
+    const header = LINKEDIN_FIXTURES.activityPost(comment)
+    assert.equal(matchesFeedPost(header, matchers), true, locale)
+    assert.equal(matchesFeedPost(header, getFeedMatchers(config)), false, locale)
+    assert.equal(matchesFeedPost(createMockPost({ textContent: comment }), matchers), false, locale)
+    for (const [stamp, expected] of [[recent, false], [older, true]]) {
+      assert.equal(matchesFeedPost(createMockPost({ textContent: `${stamp} •` }), matchers), expected, stamp)
+    }
+    assert.equal(isPromotedPost(createMockPost({ labels: [sponsored] }), matchers.promotedLabels), true, locale)
+    assert.equal(isPromotedPost(createMockPost({ labels: [`Label: ${sponsored}`] }), matchers.promotedLabels), false, locale)
+    assert.ok(getJobKeywords(config, dict.promotedJobLabels).includes(sponsored.toLowerCase()), locale)
   }
 })
 

@@ -30,6 +30,7 @@ const defaults = {
   'hide-advertisements': true,
   'hide-follow-recommendations': true,
   'hide-news': false,
+  'hide-games': true,
   'hide-notification-count': false,
   'hide-profile-counters': false,
   'hide-google-integration': false,

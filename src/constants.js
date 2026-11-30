@@ -39,8 +39,11 @@ export const LINKS_KEYWORD = 'https://lnkd.in/'
 export const VIDEO_SELECTOR = 'video, [data-view-name*="video" i], [class*="video"]'
 export const IMAGE_SELECTOR = '[data-view-name="feed-update-image"]'
 export const CAROUSEL_SELECTOR = '[data-view-name="feed-document-container"]'
-export const POLLS_SELECTOR =
-  '[data-view-name*="poll" i], [class*="poll"], [aria-label*="poll" i], [aria-label*="encuesta" i]'
+export const POLLS_SELECTOR = [
+  '[data-view-name*="poll" i]', '[class*="poll"]', '[aria-label*="poll" i]', '[aria-label*="encuesta" i]',
+  ...['enquete', 'sondage', 'umfrage', 'पोल', 'मतदान'].map((label) => `[aria-label~="${label}" i]`),
+  '[aria-label*="jajak pendapat" i]',
+].join(',')
 export const LINKS_SELECTOR = 'a[href^="https://lnkd.in/"]'
 export const BY_COMPANIES_SELECTOR =
   'a[href^="https://www.linkedin.com/company/"]'
@@ -102,6 +105,9 @@ export const ADVERTISEMENT_CONTAINER_SELECTOR = [
   'iframe[title*="advertisement" i]',
   'iframe[aria-label*="publicidad" i]',
   'iframe[title*="publicidad" i]',
+  ...['publicidade', 'publicité', 'werbung', 'विज्ञापन', 'iklan'].flatMap((label) => [
+    `iframe[aria-label~="${label}" i]`, `iframe[title~="${label}" i]`,
+  ]),
 ]
 
 export const PROFILE_COUNTERS_SELECTOR =
@@ -111,6 +117,14 @@ export const NOTIFICATION_COUNT_SELECTOR =
   "[data-view-name='navigation-notifications'] > span > svg + span"
 
 export const NEWS_MODULE_SELECTOR = '[data-view-name="news-module"]'
+
+export const FEED_RAIL_SELECTOR =
+  `aside, [role="complementary"], .scaffold-layout__aside, ${NEWS_MODULE_SELECTOR}`
+export const GAMES_MODULE_SELECTOR =
+  '[data-view-name="games-module"], .news-module__puzzle-section'
+const gameLink = 'a:is([href^="/games/"], [href^="https://www.linkedin.com/games/"], [href^="https://linkedin.com/games/"])'
+export const GAMES_SECTION_SELECTOR =
+  `:is(div, section, article):has(${gameLink}):not(:has(a[href]:not(${gameLink})))`
 
 export const PREMIUM_UPSELL_CARD_SELECTOR =
   '[data-view-name="premium-upsell-card"]'

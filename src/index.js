@@ -47,6 +47,7 @@ const MISC_KEYS = [
   'hide-promoted',
   'hide-follow-recommendations',
   'hide-news',
+  'hide-games',
   'hide-notification-count',
   'hide-profile-counters',
   'hide-google-integration',
@@ -208,8 +209,8 @@ chrome.runtime.onMessage.addListener((req, sender, sendResponse) => {
   unfollowInFlight = true
   ;(async () => {
     try {
-      const { unfollowPrefixes } = await ensureTranslations()
-      const count = await unfollowAll({ unfollowPrefixes })
+      const { unfollowPrefixes, unfollowSuffixes } = await ensureTranslations()
+      const count = await unfollowAll({ unfollowPrefixes, unfollowSuffixes })
       const message = count > 1
         ? chrome.i18n.getMessage('unfollowMany', String(count))
         : chrome.i18n.getMessage(count === 1 ? 'unfollowOne' : 'unfollowNone')

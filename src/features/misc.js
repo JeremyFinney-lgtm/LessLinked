@@ -1,6 +1,11 @@
 import {
   ADVERTISEMENT_CONTAINER_SELECTOR,
+  FEED_RAIL_SELECTOR,
+  FEED_SELECTOR,
+  GAMES_MODULE_SELECTOR,
+  GAMES_SECTION_SELECTOR,
   GOOGLE_INTEGRATION_SELECTOR,
+  NEWS_MODULE_SELECTOR,
   NOTIFICATION_COUNT_SELECTOR,
   UNFOLLOW_ALL_BUTTON_SELECTOR,
 } from '../constants.js'
@@ -32,6 +37,42 @@ const showAdvertisement = () => {
 
 const showNotifications = () => {
   showBySelector(NOTIFICATION_COUNT_SELECTOR)
+}
+
+const refreshGames = (translations, hide) => {
+  const hiddenClass = 'lesslinked-hide-games'
+  const stale = new Set(document.querySelectorAll(`.${hiddenClass}`))
+
+  if (hide) {
+    const sidebarLabel = translations.common?.sidebar
+    const rails = sidebarLabel
+      ? `${FEED_RAIL_SELECTOR}, [aria-label="${CSS.escape(sidebarLabel)}"]`
+      : FEED_RAIL_SELECTOR
+    const titles = translations['hide-games'] || []
+    for (const rail of document.querySelectorAll(rails)) {
+      if (rail.closest(FEED_SELECTOR) || rail.parentElement?.closest(rails)) continue
+      const cards = new Set(rail.querySelectorAll(GAMES_MODULE_SELECTOR))
+      const [group] = findElementsByTextGroups([{ texts: titles }], rail)
+      for (const title of group?.elements || []) {
+        if (!titles.includes(title.textContent.trim())) continue
+        // Stop at the smallest games-only wrapper, not the surrounding News card.
+        let card = title.parentElement
+        while (card && card !== rail && !card.matches(NEWS_MODULE_SELECTOR)) {
+          if (card.matches(GAMES_SECTION_SELECTOR)) {
+            cards.add(card)
+            break
+          }
+          card = card.parentElement
+        }
+      }
+      for (const card of cards) {
+        if (!card.classList.contains(hiddenClass)) card.classList.add(hiddenClass)
+        stale.delete(card)
+      }
+    }
+  }
+
+  for (const card of stale) card.classList.remove(hiddenClass)
 }
 
 const getSidebarContainer = (sidebarLabel) => {
@@ -118,12 +159,14 @@ export const refreshMisc = (
 ) => {
   if (!translations || !config) return
 
+  const onFeedSidebar = hasFeedSidebar()
+  const hideGames = enabled && onFeedSidebar && config['hide-games']
+  if (hideGames || syncDisabled) refreshGames(translations, hideGames)
+
   if (!enabled) {
     if (syncDisabled) showAll(translations)
     return
   }
-
-  const onFeedSidebar = hasFeedSidebar()
 
   // Batch body-level text searches into a single TreeWalker traversal (feed/home routes only)
   if (onFeedSidebar) {
@@ -227,13 +270,15 @@ export const unfollowAll = async ({
   maxPasses = 50,
   clickDelayMs = 100,
   scrollDelayMs = 1000,
-  unfollowPrefixes,
+  unfollowPrefixes = [],
+  unfollowSuffixes = [],
 } = {}) => {
   const clicked = new WeakSet()
   let unfollowedCount = 0
-  const selector = unfollowPrefixes
-    ? unfollowPrefixes.map((prefix) => `button[aria-label^="${CSS.escape(prefix)}" i]`).join(',')
-    : UNFOLLOW_ALL_BUTTON_SELECTOR
+  const selector = [
+    ...unfollowPrefixes.map((prefix) => `button[aria-label^="${CSS.escape(prefix)}" i]`),
+    ...unfollowSuffixes.map((suffix) => `button[aria-label$="${CSS.escape(suffix)}" i]`),
+  ].join(',') || UNFOLLOW_ALL_BUTTON_SELECTOR
 
   for (let pass = 0; pass < maxPasses; pass++) {
     const buttons = Array.from(

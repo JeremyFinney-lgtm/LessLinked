@@ -52,16 +52,17 @@ let feedRunId = 0
 const evaluatedPosts = new WeakMap()
 
 const defaultAgeUnits = { hour: ['h'], day: ['d'], week: ['w'], month: ['mo'], year: ['y'] }
-const agePattern = (age, units = defaultAgeUnits) => {
+const agePattern = (age, units = defaultAgeUnits, suffixes = []) => {
   const keys = Object.keys(defaultAgeUnits)
   const start = keys.indexOf(age)
   if (start === -1) return ''
   const patterns = keys.slice(start).map((key, index) => {
     // At the selected unit, one is the boundary; all larger units qualify.
-    const number = index === 0 ? '(?:[2-9]|[1-9]\\d+)' : '[1-9]\\d*'
+    const number = index === 0 ? '(?:[2-9२-९]|[1-9१-९][0-9०-९]+)' : '[1-9१-९][0-9०-९]*'
     return `${number}\\s*(?:${units[key].map(escapeRegExp).join('|')})`
   })
-  return `(?:^|\\D)(?:${patterns.join('|')})\\.?\\s*[•·]`
+  const suffix = suffixes.length ? `(?:\\s+(?:${suffixes.map(escapeRegExp).join('|')}))?` : ''
+  return `(?:^|[^0-9०-९])(?:${patterns.join('|')})\\.?${suffix}\\s*[•·]`
 }
 
 const buildAlternationRegex = (terms, flags = '') => {
@@ -118,7 +119,7 @@ export const getFeedMatchers = (config, translations) => {
     }
   }
   const textPatterns = textKeywords.map(escapeRegExp)
-  const age = agePattern(config['hide-by-age'], translations?.ageUnits)
+  const age = agePattern(config['hide-by-age'], translations?.ageUnits, translations?.ageSuffixes)
   if (age) textPatterns.push(age)
   const headerPattern = headerKeywords
     .map((word) => escapeRegExp(word.trim()))
@@ -134,7 +135,7 @@ export const getFeedMatchers = (config, translations) => {
     ),
     contentOnly: config['feed-keywords-content-only'],
     headerRegex: headerPattern
-      ? new RegExp(`(?:^|\\s)(?:${headerPattern})(?=$|\\s|[.,!?:;])`, 'i')
+      ? new RegExp(`(?:^|\\s)(?:${headerPattern})(?=$|\\s|[.,!?:;।])`, 'i')
       : null,
     textRegex: textPatterns.length ? new RegExp(textPatterns.join('|'), translations?.feedActivity ? 'i' : '') : null,
     promotedLabels: translations?.promotedLabels,

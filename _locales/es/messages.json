@@ -103,6 +103,8 @@
   "hint_hide_google_integration": { "message": "Oculta el botón «Continuar con Google» cuando aparezca." },
   "label_hide_news": { "message": "Ocultar LinkedIn Noticias" },
   "hint_hide_news": { "message": "Oculta la sección de noticias de LinkedIn en la barra lateral derecha." },
+  "label_hide_games": { "message": "Ocultar los juegos de LinkedIn" },
+  "hint_hide_games": { "message": "Quita la tarjeta de juegos de la barra lateral derecha, incluso en modo tenue." },
   "firstComment": { "message": "Sé el primero en comentar" },
   "firstReaction": { "message": "Sé el primero en reaccionar" },
   "newPostIn": { "message": "Nueva publicación en" },
