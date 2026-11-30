@@ -1,0 +1,163 @@
+@charset "utf-8";
+$primary: #0d9488;
+$link: #0f766e;
+$widescreen-enabled: false;
+$fullhd-enabled: false;
+$variable-columns: false;
+@import '../../node_modules/@yaireo/tagify/src/tagify.scss';
+@import '../../node_modules/bulma/sass/utilities/initial-variables.sass';
+@import '../../node_modules/bulma/sass/utilities/functions.sass';
+@import '../../node_modules/bulma/sass/utilities/derived-variables.sass';
+$colors: (
+  'primary': ($primary, $primary-invert, $primary-light, $primary-dark),
+  'success': ($success, $success-invert, $success-light, $success-dark),
+  'warning': ($warning, $warning-invert, $warning-light, $warning-dark),
+  'danger': ($danger, $danger-invert, $danger-light, $danger-dark),
+);
+$button-colors: (
+  'primary': ($primary, $primary-invert, $primary-light, $primary-dark),
+  'warning': ($warning, $warning-invert, $warning-light, $warning-dark),
+);
+$notification-colors: (
+  'warning': ($warning, $warning-invert, $warning-light, $warning-dark),
+);
+$select-colors: ();
+$shades: (
+  'grey': $grey,
+);
+@import '../../node_modules/bulma/sass/utilities/mixins.sass';
+@import '../../node_modules/bulma/sass/utilities/controls.sass';
+@import '../../node_modules/bulma/sass/utilities/extends.sass';
+@import '../../node_modules/bulma/sass/base/minireset.sass';
+@import '../../node_modules/bulma/sass/base/generic.sass';
+@import '../../node_modules/bulma/sass/elements/button.sass';
+@import '../../node_modules/bulma/sass/elements/content.sass';
+@import '../../node_modules/bulma/sass/elements/notification.sass';
+@import '../../node_modules/bulma/sass/elements/other.sass';
+@import '../../node_modules/bulma/sass/elements/title.sass';
+@import '../../node_modules/bulma/sass/form/shared.sass';
+@import '../../node_modules/bulma/sass/form/tools.sass';
+@import '../../node_modules/bulma/sass/form/select.sass';
+@import '../../node_modules/bulma/sass/components/tabs.sass';
+@import '../../node_modules/bulma/sass/components/level.sass';
+@import '../../node_modules/bulma/sass/grid/columns.sass';
+@import '../../node_modules/bulma/sass/helpers/color.sass';
+@import '../../node_modules/bulma/sass/helpers/float.sass';
+@import '../../node_modules/bulma/sass/helpers/spacing.sass';
+@import '../../node_modules/bulma/sass/helpers/typography.sass';
+@import '../../node_modules/bulma/sass/helpers/visibility.sass';
+@import '../../node_modules/bulma-switch/src/sass/index.sass';
+@import '../../node_modules/@creativebulma/bulma-divider/src/sass/index.sass';
+
+// Fixed width
+body {
+  width: 400px;
+}
+
+.ll-brand-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.ll-brand-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.ll-brand-logo {
+  display: block;
+  border-radius: 8px;
+}
+
+.ll-home-toggles {
+  width: fit-content;
+  margin-inline: auto;
+}
+
+.ll-hover-hint {
+  margin-top: 0.75rem;
+  font-style: italic;
+}
+
+:root {
+  --tags-border-color: #0d9488 !important;
+  --tags-hover-border-color: #0f766e !important;
+  --tags-focus-border-color: rgba(13, 148, 136, 0.4) !important;
+  --tagify-dd-color-primary: #0d9488 !important;
+  --tagify-dd-bg-color: #f8fafc !important;
+}
+
+// Tagify show tags below input field
+.tagify--outside {
+  border: 0;
+  .tagify__input {
+    order: -1;
+    flex: 100%;
+    border: 1px solid var(--tags-border-color);
+    margin-bottom: 1em;
+    transition: 0.1s;
+    &:hover {
+      border-color: var(--tags-hover-border-color);
+    }
+  }
+  .tagify--focus .tagify__input {
+    transition: 0s;
+    border-color: var(--tags-focus-border-color);
+  }
+}
+
+// Accessible hover description tooltips (Popover API + progressive Anchor Positioning)
+.ll-tooltip {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  overflow: visible;
+  max-width: 340px;
+}
+
+.ll-tooltip-content {
+  position: relative;
+  padding: 8px 11px;
+  border-radius: 6px;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #14b8a6;
+  font-size: 12px;
+  line-height: 1.4;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.28);
+}
+
+@supports (position-area: block-start) {
+  .ll-tooltip {
+    inset: auto;
+    margin: 0;
+    position-area: block-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    container-type: anchored;
+  }
+
+  .ll-tooltip-content {
+    margin-block-end: 8px;
+  }
+
+  @container anchored(fallback: flip-block) {
+    .ll-tooltip-content {
+      margin-block-end: 0;
+      margin-block-start: 8px;
+    }
+  }
+}
+
+@supports not (position-area: block-start) {
+  .ll-tooltip {
+    position: fixed;
+    inset: auto 12px 12px 12px;
+    width: auto;
+    max-width: none;
+    margin: 0;
+  }
+}

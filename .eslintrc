@@ -1,0 +1,59 @@
+{
+  "root": true,
+  "env": {
+    "es6": true,
+    "browser": true
+  },
+  "parserOptions": {
+    "ecmaVersion": 2020,
+    "sourceType": "module"
+  },
+  "globals": {
+    "chrome": true,
+    "Tagify": true
+  },
+  "plugins": ["prettier"],
+  "extends": ["eslint:recommended", "prettier"],
+  "rules": {
+    "no-restricted-properties": [
+      "error",
+      {
+        "property": "innerText",
+        "message": "Use textContent instead of innerText to avoid forcing synchronous layout."
+      },
+      {
+        "property": "getElementsByTagName",
+        "message": "Use querySelectorAll instead of live HTMLCollections to avoid O(n^2) revalidation during DOM mutations."
+      }
+    ],
+    "no-restricted-syntax": [
+      "error",
+      {
+        "selector": "CallExpression[callee.property.name='get'][arguments.length=1][arguments.0.raw='null']",
+        "message": "Pass explicit storage keys to chrome.storage.local.get(...) instead of get(null)."
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["src/features/**/*.js"],
+      "rules": {
+        "no-restricted-properties": [
+          "error",
+          {
+            "property": "innerText",
+            "message": "Use textContent instead of innerText to avoid forcing synchronous layout."
+          },
+          {
+            "property": "getElementsByTagName",
+            "message": "Use querySelectorAll instead of live HTMLCollections to avoid O(n^2) revalidation during DOM mutations."
+          },
+          {
+            "property": "outerHTML",
+            "message": "Avoid serializing DOM subtrees via outerHTML in content-script hot paths; use querySelector or textContent instead."
+          }
+        ]
+      }
+    }
+  ]
+}

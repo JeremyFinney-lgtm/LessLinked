@@ -1,0 +1,38 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Check All (CSS + Lint + Tests)",
+      "type": "npm",
+      "script": "check",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Build Popup CSS",
+      "type": "npm",
+      "script": "css-build",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Watch Popup CSS",
+      "type": "npm",
+      "script": "css-watch",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Pack Release Zip",
+      "type": "npm",
+      "script": "pack",
+      "problemMatcher": []
+    }
+  ]
+}

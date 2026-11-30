@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>LessLinked</title>
+    <link rel="stylesheet" type="text/css" href="popup.css" />
+  </head>
+
+  <body>
+    <nav class="tabs is-boxed is-fullwidth" aria-label="LessLinked sections">
+      <ul role="tablist">
+        <li
+          class="tab is-active menu-item"
+          data-tab="Home"
+          data-description="Master switch, display modes (Dim instead of hide and Full-width layout), and extension info."
+          role="presentation"
+        >
+          <a href="#Home" role="tab" aria-selected="true" aria-controls="Home"
+            >Home</a
+          >
+        </li>
+        <li
+          class="tab menu-item"
+          data-tab="Feed"
+          data-description="Filter LinkedIn home feed posts by content type, author, keywords, interactions, or age."
+          role="presentation"
+        >
+          <a href="#Feed" role="tab" aria-selected="false" aria-controls="Feed"
+            >Feed</a
+          >
+        </li>
+        <li
+          class="tab menu-item"
+          data-tab="Jobs"
+          data-description="Filter out promoted job listings and hide jobs matching custom keywords."
+          role="presentation"
+        >
+          <a href="#Jobs" role="tab" aria-selected="false" aria-controls="Jobs"
+            >Jobs</a
+          >
+        </li>
+        <li
+          class="tab menu-item"
+          data-tab="Misc"
+          data-description="Bulk actions and toggles to hide LinkedIn sidebar modules, ads, badges, and upsells."
+          role="presentation"
+        >
+          <a href="#Misc" role="tab" aria-selected="false" aria-controls="Misc"
+            >Misc</a
+          >
+        </li>
+      </ul>
+    </nav>
+
+    <div
+      id="host-permission-banner"
+      class="notification is-warning is-light mx-4 mb-3 is-hidden"
+      role="alert"
+    >
+      <p class="is-size-7 mb-2">
+        LinkedIn site access is not granted yet. Grant access so LessLinked can
+        filter your feed.
+      </p>
+      <button
+        id="grant-host-permission"
+        type="button"
+        class="button is-warning is-small is-fullwidth"
+      >
+        Grant LinkedIn access
+      </button>
+    </div>
+
+    <div class="columns is-mobile">
+      <div
+        id="Home"
+        class="column is-10 is-offset-1 content-tab"
+        role="tabpanel"
+      >
+        <div class="block ll-brand-header">
+          <div class="ll-brand-title-row">
+            <img
+              src="../icons/icon48.png"
+              width="36"
+              height="36"
+              alt="LessLinked logo"
+              class="ll-brand-logo"
+            />
+            <h1 class="title is-3 mb-0">LessLinked</h1>
+          </div>
+          <p class="subtitle is-6 has-text-grey mt-1">
+            Calm, focused LinkedIn feed filter
+          </p>
+        </div>
+
+        <div class="ll-home-toggles">
+          <div
+            class="field menu-item"
+            data-description="Turn all LessLinked filters on or off across LinkedIn without losing your saved settings."
+          >
+            <input
+              id="main-toggle"
+              class="switch is-rounded"
+              type="checkbox"
+              checked
+            />
+            <label for="main-toggle">Enabled</label>
+          </div>
+
+          <div
+            class="field menu-item"
+            data-description="Fade and collapse matched posts instead of hiding them completely. Click any dimmed post to reveal it."
+          >
+            <input id="gentle-mode" class="switch is-rounded" type="checkbox" />
+            <label for="gentle-mode">Dim instead of hide</label>
+          </div>
+
+          <div
+            class="field menu-item"
+            data-description="Expand LinkedIn's main layout container to use the full browser width."
+          >
+            <input id="wide-mode" class="switch is-rounded" type="checkbox" />
+            <label for="wide-mode">Full-width layout</label>
+          </div>
+        </div>
+
+        <div class="content has-text-centered is-size-7 has-text-grey mt-5">
+          <p>
+            <strong>LessLinked</strong> — Feed Filter and Customizer for
+            LinkedIn. Licensed under
+            <a
+              href="https://opensource.org/licenses/MIT"
+              target="_blank"
+              rel="noopener noreferrer"
+              >MIT</a
+            >. Forked from
+            <a
+              href="https://github.com/njelich/LinkOff"
+              target="_blank"
+              rel="noopener noreferrer"
+              >LinkOff</a
+            >
+            by Noah Jelich.
+          </p>
+          <p class="ll-hover-hint">
+            Hover over any option for a description of what it does.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div id="Feed" class="px-4 pb-6 content-tab" role="tabpanel">
+      <div
+        class="field menu-item"
+        data-description="Hide the entire LinkedIn home feed so you can check messages, notifications, or jobs without distraction."
+      >
+        <input id="hide-whole-feed" class="switch" type="checkbox" />
+        <label for="hide-whole-feed">Hide the whole feed</label>
+      </div>
+
+      <div
+        class="field menu-item"
+        data-description="Automatically switch the home feed sort order from Top to Recent when the feed loads."
+      >
+        <input id="sort-by-recent" class="switch" type="checkbox" />
+        <label for="sort-by-recent">Sort posts by recent</label>
+      </div>
+
+      <div class="divider">Hide posts by content</div>
+
+      <div class="columns is-mobile">
+        <div class="column is-half">
+          <div
+            class="field menu-item"
+            data-description="Hide feed posts that contain LinkedIn polls."
+          >
+            <input id="hide-polls" class="switch is-rounded" type="checkbox" />
+            <label for="hide-polls">Hide polls</label>
+          </div>
+          <div
+            class="field menu-item"
+            data-description="Hide feed posts that include embedded video content."
+          >
+            <input id="hide-videos" class="switch is-rounded" type="checkbox" />
+            <label for="hide-videos">Hide videos</label>
+          </div>
+          <div
+            class="field menu-item"
+            data-description="Hide feed posts containing shortened external links (lnkd.in)."
+          >
+            <input id="hide-links" class="switch is-rounded" type="checkbox" />
+            <label for="hide-links">Hide external links</label>
+          </div>
+        </div>
+        <div class="column is-half">
+          <div
+            class="field menu-item"
+            data-description="Hide feed posts that include attached images."
+          >
+            <input id="hide-images" class="switch is-rounded" type="checkbox" />
+            <label for="hide-images">Hide images</label>
+          </div>
+          <div
+            class="field menu-item"
+            data-description="Hide multi-slide document and carousel posts."
+          >
+            <input
+              id="hide-carousels"
+              class="switch is-rounded"
+              type="checkbox"
+            />
+            <label for="hide-carousels">Hide document slides</label>
+          </div>
+          <div
+            class="field menu-item"
+            data-description="Always remove sponsored and promoted posts (hard-hidden even when Dim instead of hide is on)."
+          >
+            <input
+              id="hide-promoted"
+              class="switch is-rounded"
+              type="checkbox"
+            />
+            <label for="hide-promoted">Remove promoted posts</label>
+          </div>
+          <div
+            class="field menu-item"
+            data-description="Hide posts that connections reposted from someone else."
+          >
+            <input id="hide-shared" class="switch is-rounded" type="checkbox" />
+            <label for="hide-shared">Hide reposts</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider">Hide posts by author</div>
+
+      <div class="columns is-mobile">
+        <div class="column is-half">
+          <div
+            class="field menu-item"
+            data-description="Hide feed posts authored by individual LinkedIn profiles."
+          >
+            <input
+              id="hide-by-people"
+              class="switch is-rounded"
+              type="checkbox"
+            />
+            <label for="hide-by-people">By people</label>
+          </div>
+        </div>
+        <div class="column is-half">
+          <div
+            class="field menu-item"
+            data-description="Hide feed posts authored by LinkedIn company pages."
+          >
+            <input
+              id="hide-by-companies"
+              class="switch is-rounded"
+              type="checkbox"
+            />
+            <label for="hide-by-companies">By companies</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider">Hide by keywords</div>
+
+      <div
+        class="field menu-item"
+        data-description="Hide any feed post whose text contains one of these words or phrases (case-insensitive). Press Enter after each keyword."
+      >
+        <input
+          id="hide-by-keywords"
+          placeholder="Add keywords"
+          class="tagify--outside"
+          aria-label="Hide feed posts by keywords"
+        />
+      </div>
+
+      <div class="divider">Hide posts by network activity</div>
+
+      <div
+        class="field menu-item"
+        data-description="Hide algorithmically suggested posts from people or pages you don't follow."
+      >
+        <input id="hide-suggested" class="switch is-rounded" type="checkbox" />
+        <label for="hide-suggested">Hide suggested posts</label>
+      </div>
+
+      <div
+        class="field menu-item"
+        data-description="Hide posts shown only because a connection liked them."
+      >
+        <input id="hide-liked" class="switch is-rounded" type="checkbox" />
+        <label for="hide-liked">Hide liked by connections</label>
+      </div>
+
+      <div
+        class="field menu-item"
+        data-description="Hide posts shown because a connection celebrated, loved, supported, found insightful, or reacted to them."
+      >
+        <input
+          id="hide-other-reactions"
+          class="switch is-rounded"
+          type="checkbox"
+        />
+        <label for="hide-other-reactions">Hide non-like reactions</label>
+      </div>
+
+      <div
+        class="field menu-item"
+        data-description="Hide posts shown only because a connection left a comment on them."
+      >
+        <input
+          id="hide-commented-on"
+          class="switch is-rounded"
+          type="checkbox"
+        />
+        <label for="hide-commented-on">Hide commented on by connections</label>
+      </div>
+
+      <div
+        class="field menu-item"
+        data-description="Hide posts shown because someone in your network follows the author."
+      >
+        <input id="hide-followed" class="switch is-rounded" type="checkbox" />
+        <label for="hide-followed">Hide posts from connections' follows</label>
+      </div>
+
+      <div class="divider">Other</div>
+
+      <div
+        class="field menu-item"
+        data-description="Suppress the reminder notice shown when fewer than 6 posts are loaded and hard-hiding is active."
+      >
+        <input id="disable-postcount-prompt" class="switch" type="checkbox" />
+        <label for="disable-postcount-prompt"
+          >Hide low-post scroll reminder</label
+        >
+      </div>
+
+      <div
+        class="is-clearfix menu-item"
+        data-description="Hide feed posts older than the selected timeframe (for example, hide anything older than a week)."
+      >
+        <label for="hide-by-age" class="is-pulled-left level-item">
+          Hide posts older than
+        </label>
+        <div class="is-pulled-right select is-small">
+          <select id="hide-by-age">
+            <option value="disabled">Disabled</option>
+            <option value="hour">an hour</option>
+            <option value="day">a day</option>
+            <option value="week">a week</option>
+            <option value="month">a month</option>
+            <option value="year">a year</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div id="Jobs" class="px-4 pb-4 content-tab" role="tabpanel">
+      <div
+        class="field menu-item"
+        data-description="Hide promoted and sponsored job listings in LinkedIn Jobs."
+      >
+        <input id="hide-promoted-jobs" class="switch" type="checkbox" />
+        <label for="hide-promoted-jobs">Hide promoted</label>
+      </div>
+
+      <div class="divider">Hide jobs by keywords</div>
+
+      <div
+        class="field menu-item"
+        data-description="Hide job cards whose title, company, or summary contains any of these words or phrases (case-insensitive). Press Enter after each keyword."
+      >
+        <input
+          id="hide-by-job-keywords"
+          placeholder="Add keywords"
+          class="tagify--outside"
+          aria-label="Hide jobs by keywords"
+        />
+      </div>
+    </div>
+
+    <div id="Misc" class="px-4 pb-4 content-tab" role="tabpanel">
+      <div class="divider">Actions</div>
+
+      <div
+        class="field menu-item"
+        data-description="Automatically click Unfollow on visible accounts while on LinkedIn's Following page (/mynetwork/network-manager/people-follow)."
+      >
+        <button
+          id="unfollow-all"
+          data-action="unfollow-all"
+          type="button"
+          class="button is-primary is-outlined is-fullwidth is-rounded"
+        >
+          Unfollow visible accounts
+        </button>
+        <p
+          id="action-status"
+          class="help mt-2 is-hidden"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </div>
+
+      <div class="divider">Sidebar &amp; page elements</div>
+
+      <div
+        class="field menu-item"
+        data-description="Hide LinkedIn display ad banners and sidebar advertisement iframes."
+      >
+        <input id="hide-advertisements" class="switch" type="checkbox" />
+        <label for="hide-advertisements">Hide all advertisements</label>
+      </div>
+
+      <div
+        class="field menu-item"
+        data-description="Hide the unread notification badge counter on the Notifications navbar icon."
+      >
+        <input id="hide-notification-count" class="switch" type="checkbox" />
+        <label for="hide-notification-count">Hide notification count</label>
+      </div>
+
+      <div
+        class="field menu-item"
+        data-description="Hide profile viewer and post impression counters in the left sidebar."
+      >
+        <input id="hide-profile-counters" class="switch" type="checkbox" />
+        <label for="hide-profile-counters">Hide profile views &amp; impressions</label>
+      </div>
+
+      <div
+        class="field menu-item"
+        data-description="Hide 'Add to your feed' follow suggestion cards in the sidebar."
+      >
+        <input
+          id="hide-follow-recommendations"
+          class="switch"
+          type="checkbox"
+        />
+        <label for="hide-follow-recommendations">
+          Hide "Add to your feed"
+        </label>
+      </div>
+
+      <div
+        class="field menu-item"
+        data-description="Hide 'Try Premium' upsell links in the top navbar and sidebar."
+      >
+        <input id="hide-premium" class="switch" type="checkbox" />
+        <label for="hide-premium">Hide Premium upsells</label>
+      </div>
+
+      <div
+        class="field menu-item"
+        data-description="Remove the 'Continue with Google' sign-in button when present."
+      >
+        <input id="hide-google-integration" class="switch" type="checkbox" />
+        <label for="hide-google-integration">Hide Google sign-in button</label>
+      </div>
+
+      <div
+        class="field menu-item"
+        data-description="Hide the LinkedIn News module in the right sidebar."
+      >
+        <input id="hide-news" class="switch" type="checkbox" />
+        <label for="hide-news">Hide LinkedIn News</label>
+      </div>
+    </div>
+
+    <script src="../lib/tagify.min.js" defer></script>
+    <script src="popup.js" type="module"></script>
+  </body>
+</html>

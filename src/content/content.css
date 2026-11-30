@@ -1,0 +1,66 @@
+.lesslinked-hide[class] {
+  display: none !important;
+}
+
+.lesslinked-dim:not(:hover) {
+  box-shadow: none;
+  max-height: 150px !important;
+  overflow: hidden !important;
+}
+
+.lesslinked-dim:not(:hover) > * {
+  opacity: 0.05 !important;
+  box-shadow: none;
+}
+
+.lesslinked-dim:hover {
+  max-height: none;
+  overflow: visible;
+}
+
+.lesslinked-dim.lesslinked-show-icon {
+  position: relative;
+}
+
+.lesslinked-dim.lesslinked-show-icon:not(:hover)::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-image: url('../icons/forbidden.svg');
+  background-size: cover;
+  width: 30px;
+  height: 30px;
+}
+
+.lesslinked-dim:hover > * {
+  opacity: 0.5;
+}
+
+.lesslinked-wide-mode {
+  margin-left: 0rem !important;
+  margin-right: 0rem !important;
+  padding-left: 1rem !important;
+  padding-right: 1rem !important;
+  width: 100% !important;
+}
+
+.lesslinked-toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2147483647;
+  max-width: 360px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #14b8a6;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: pre-line;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.35);
+  cursor: pointer;
+}

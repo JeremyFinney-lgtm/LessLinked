@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="LessLinked icon">
+  <defs>
+    <linearGradient id="bg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="56" y1="36" x2="104" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2DD4BF"/>
+      <stop offset="100%" stop-color="#0D9488"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bg)"/>
+  <rect x="6" y="6" width="116" height="116" rx="26" fill="none" stroke="#334155" stroke-width="2"/>
+  <!-- Minimal geometric "L" mark -->
+  <path
+    d="M34 30 C34 26.686 36.686 24 40 24 L44 24 C47.314 24 50 26.686 50 30 L50 82 L88 82 C91.314 82 94 84.686 94 88 L94 92 C94 95.314 91.314 98 88 98 L40 98 C36.686 98 34 95.314 34 92 Z"
+    fill="#F8FAFC"
+  />
+  <!-- Calm teal minus ("Less") bar in the upper-right negative space -->
+  <rect x="58" y="38" width="38" height="14" rx="7" fill="url(#accent)"/>
+</svg>

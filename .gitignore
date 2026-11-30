@@ -1,0 +1,6 @@
+/.DS_Store
+/.vscode/*
+!/.vscode/extensions.json
+!/.vscode/tasks.json
+/LessLinked.zip
+node_modules

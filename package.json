@@ -1,0 +1,32 @@
+{
+  "name": "lesslinked",
+  "private": true,
+  "description": "LessLinked cleans and customizes LinkedIn. Filter out clutter, promoted posts, and distractions so you only see what matters.",
+  "author": "Jeremy Finney",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "css-build": "sass --style=compressed --no-source-map src/popup/popup.scss src/popup/popup.css",
+    "css-watch": "npm run css-build -- --watch",
+    "vendor-sync": "node --input-type=module -e \"import { copyFileSync } from 'node:fs'; copyFileSync('node_modules/@yaireo/tagify/dist/tagify.js', 'src/lib/tagify.min.js')\"",
+    "start": "npm run css-watch",
+    "lint": "eslint . --ignore-path .eslintignore",
+    "format": "prettier --write .",
+    "test": "node --test \"test/*.test.js\"",
+    "check": "npm run css-build && npm run lint && npm test",
+    "pack": "node scripts/pack.mjs"
+  },
+  "devDependencies": {
+    "@creativebulma/bulma-divider": "^1.1.0",
+    "@creativebulma/bulma-tooltip": "^1.2.0",
+    "@yaireo/tagify": "^4.1.1",
+    "bulma": "^0.9.2",
+    "bulma-switch": "^2.0.0",
+    "eslint": "^7.32.0",
+    "eslint-config-prettier": "^8.3.0",
+    "eslint-plugin-prettier": "^4.0.0",
+    "prettier": "^2.4.1",
+    "sass": "^1.80.4"
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,82 @@
+{
+  "manifest_version": 3,
+  "name": "LessLinked - Feed Filter and Customizer for LinkedIn",
+  "short_name": "LessLinked",
+  "author": "Jeremy Finney",
+  "version": "2026.11.30",
+  "description": "LessLinked cleans and customizes LinkedIn. Filter out clutter, promoted posts, and distractions so you only see what matters.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "{8c4e7f2a-3b91-4d6e-a512-9f0c2e7b4a18}",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
+    }
+  },
+  "icons": {
+    "16": "src/icons/icon16.png",
+    "48": "src/icons/icon48.png",
+    "128": "src/icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "src/service_worker.js",
+    "scripts": [
+      "src/service_worker.js"
+    ],
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.linkedin.com/*",
+        "https://linkedin.com/*"
+      ],
+      "js": [
+        "src/content/content.js"
+      ],
+      "css": [
+        "src/content/content.css"
+      ],
+      "run_at": "document_end",
+      "all_frames": false
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/locales/*.json",
+        "src/icons/forbidden.svg",
+        "src/index.js",
+        "src/utils.js",
+        "src/routes.js",
+        "src/constants.js",
+        "src/features/*.js"
+      ],
+      "matches": [
+        "https://www.linkedin.com/*",
+        "https://linkedin.com/*"
+      ]
+    }
+  ],
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "src/icons/icon16.png",
+      "48": "src/icons/icon48.png",
+      "128": "src/icons/icon128.png"
+    }
+  },
+  "host_permissions": [
+    "https://www.linkedin.com/*",
+    "https://linkedin.com/*"
+  ],
+  "permissions": [
+    "storage"
+  ]
+}
