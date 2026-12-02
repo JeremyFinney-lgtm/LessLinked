@@ -62,11 +62,14 @@ function writeZip(target, entries) {
 }
 
 fs.mkdirSync(output, { recursive: true })
-for (const target of ['chromium', 'firefox']) {
+for (const target of ['chromium', 'edge', 'firefox']) {
   const variant = structuredClone(manifest)
-  if (target === 'chromium') {
+  if (target === 'chromium' || target === 'edge') {
     delete variant.browser_specific_settings
     delete variant.background.scripts
+    if (target === 'edge') {
+      variant.name = 'LessLinked - Filter for LinkedIn'
+    }
   } else {
     delete variant.background.service_worker
   }

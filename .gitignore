@@ -6,4 +6,5 @@
 /dist/
 /plan.md
 /CHROMEWEBSTORE.md
+/.memory-tests/
 node_modules

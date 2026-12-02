@@ -12,6 +12,7 @@
     "start": "npm run css-watch",
     "lint": "eslint . --ignore-path .eslintignore",
     "format": "prettier --write .",
+    "memory-test": "node scripts/memory-repro.mjs",
     "test": "node --test \"test/*.test.js\"",
     "check": "npm run css-build && npm run lint && npm test",
     "pack": "npm run vendor-sync && npm run css-build && node scripts/pack.mjs"

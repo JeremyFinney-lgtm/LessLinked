@@ -56,7 +56,7 @@ From the repository root or the extracted reviewer-source ZIP, use Node.js 22.17
 
 1. `corepack yarn@1.22.22 install --frozen-lockfile` (or `yarn install --frozen-lockfile` with that Yarn version).
 2. `npm run pack`. This copies the locked upstream Tagify distribution unchanged, compiles the popup SCSS, and packages the same runtime files for both browser engines. No credentials or signing keys are needed.
-3. Use `dist/LessLinked-<version>-chromium.zip` for Chrome **and** Edge. Use `dist/LessLinked-<version>-firefox.zip` for Firefox. Attach `dist/LessLinked-<version>-reviewer-source.zip` **only** at Mozilla's source-code prompt; it is not an installable extension.
+3. Use `dist/LessLinked-<version>-chromium.zip` for Chrome, `dist/LessLinked-<version>-edge.zip` for Edge (sets manifest `name` to `"LessLinked - Filter for LinkedIn"`), and `dist/LessLinked-<version>-firefox.zip` for Firefox. Attach `dist/LessLinked-<version>-reviewer-source.zip` **only** at Mozilla's source-code prompt; it is not an installable extension.
 
 The root manifest remains suitable for unpacked development. Test extracted store builds before submitting. The old unversioned root ZIP is not a store build.
 

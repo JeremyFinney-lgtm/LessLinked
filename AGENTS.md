@@ -10,6 +10,7 @@ LessLinked is a zero-bundler Manifest V3 browser extension (Chrome and Firefox) 
 - **Format:** `npm run format`
 - **Rebuild popup CSS:** `npm run css-build` (or watch with `npm start`)
 - **Build Chromium, Firefox, and reviewer-source ZIPs in `dist`:** `npm run pack`
+- **Reproduce LinkedIn memory growth:** `npm run memory-test -- --label=<scenario>` (requires signed-in Chrome with CDP enabled)
 - **Preview popup without loading extension:** open `src/popup/popup.html` directly in a browser (uses a `localStorage` fallback when `chrome.storage` is absent)
 
 Always run `npm run check` before finishing changes.
