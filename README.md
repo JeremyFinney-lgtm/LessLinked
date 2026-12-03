@@ -8,6 +8,11 @@ LessLinked cleans and customizes LinkedIn. Filter out clutter, promoted posts, a
 
 > Forked from [LinkOff](https://github.com/njelich/LinkOff) by Noah Jelich (MIT License).
 
+## Install
+
+- [Chrome Web Store](https://chromewebstore.google.com/detail/lesslinked-feed-filter-an/cdjjbfpgooafdbdekpempdbinbndnenc)
+- [Firefox Add-ons](https://addons.mozilla.org/addon/lesslinked-filter-linkedin/)
+
 ## Features
 
 - Option to hide the whole feed
