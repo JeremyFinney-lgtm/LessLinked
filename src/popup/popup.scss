@@ -78,6 +78,22 @@ body {
   margin-inline: auto;
 }
 
+.ll-home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.ll-home-actions {
+  margin-block: 0.75rem;
+}
+
+.ll-support-copy {
+  margin-block: 0.5rem !important;
+}
+
 .ll-hover-hint {
   margin-top: 0.75rem;
   font-style: italic;

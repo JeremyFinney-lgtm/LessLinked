@@ -11,6 +11,7 @@ LessLinked cleans and customizes LinkedIn. Filter out clutter, promoted posts, a
 ## Install
 
 - [Chrome Web Store](https://chromewebstore.google.com/detail/lesslinked-feed-filter-an/cdjjbfpgooafdbdekpempdbinbndnenc)
+- [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/lesslinked-filter-for-l/mbhkcnlidkejpelpiinofegpikdnhlke)
 - [Firefox Add-ons](https://addons.mozilla.org/addon/lesslinked-filter-linkedin/)
 
 ## Features
@@ -28,7 +29,7 @@ LessLinked cleans and customizes LinkedIn. Filter out clutter, promoted posts, a
 - Puzzle games are hidden by default in the feed's right sidebar, even in gentle mode. Turn off **Misc → Hide LinkedIn Games** to bring them back without changing LinkedIn News.
 - Hide follow recommendations, profile counters, notification count, LinkedIn News, Google sign-in prompt, and LinkedIn Premium upsells
 - Gentle mode (dim and collapse matched posts; click to reveal) and Wide mode
-- Completely free, open-source, and local-only (no data collection)
+- Completely free and open-source. Filtering and settings stay in your browser with no analytics or publisher-side data collection.
 
 ### Languages
 
@@ -41,45 +42,14 @@ For example, you can use the popup in German while filtering a Brazilian
 Portuguese feed. Switching languages does not change your settings or custom
 keywords. The standalone popup preview uses English.
 
-## Development & Local Installation
+## Support and sponsorship
 
-Install dependencies with `npm install` (or `yarn install`).
+- [Report an issue](https://github.com/JeremyFinney-lgtm/LessLinked/issues)
+- [Sponsor Jeremy Finney on GitHub](https://github.com/sponsors/JeremyFinney-lgtm?frequency=one-time)
+- Rate LessLinked on [Firefox](https://addons.mozilla.org/en-US/firefox/addon/lesslinked-filter-linkedin/reviews/), [Edge](https://microsoftedge.microsoft.com/addons/detail/lesslinked-filter-for-l/mbhkcnlidkejpelpiinofegpikdnhlke), or [Chrome](https://chromewebstore.google.com/detail/lesslinked-feed-filter-an/cdjjbfpgooafdbdekpempdbinbndnenc)
 
-- Run all checks (CSS build + ESLint + tests): `npm run check`
-- Build popup CSS from SCSS: `npm run css-build` (or watch with `npm start`)
-- Run ESLint: `npm run lint`
-- Format code with Prettier: `npm run format`
-- Run unit tests: `npm test`
-- Build store packages in `dist`: `npm run pack` (see below)
-- Preview popup standalone: open [src/popup/popup.html](./src/popup/popup.html) directly in a browser (uses `localStorage` fallback outside the extension runtime)
+Fundraising goal: **$100 per year** to publish and maintain a Safari add-on.
 
-See [AGENTS.md](./AGENTS.md) for the architecture map, step-by-step feature recipes, and performance guardrails.
+## Contributing
 
-### Store builds (including Mozilla source review)
-
-From the repository root or the extracted reviewer-source ZIP, use Node.js 22.17+ or 24 LTS and Yarn Classic 1.22.22 on Windows, macOS, or Linux:
-
-1. `corepack yarn@1.22.22 install --frozen-lockfile` (or `yarn install --frozen-lockfile` with that Yarn version).
-2. `npm run pack`. This copies the locked upstream Tagify distribution unchanged, compiles the popup SCSS, and packages the same runtime files for both browser engines. No credentials or signing keys are needed.
-3. Use `dist/LessLinked-<version>-chromium.zip` for Chrome, `dist/LessLinked-<version>-edge.zip` for Edge (sets manifest `name` to `"LessLinked - Filter for LinkedIn"`), and `dist/LessLinked-<version>-firefox.zip` for Firefox. Attach `dist/LessLinked-<version>-reviewer-source.zip` **only** at Mozilla's source-code prompt; it is not an installable extension.
-
-The root manifest remains suitable for unpacked development. Test extracted store builds before submitting. The old unversioned root ZIP is not a store build.
-
-To install the extension locally for testing:
-
-**Firefox**
-
-- Open `about:debugging#/runtime/this-firefox`
-- Click **Load Temporary Add-on…**
-- Select [manifest.json](./manifest.json) in the repository root
-- Grant site access for `linkedin.com` if prompted (or via the banner inside the LessLinked popup)
-
-**Chromium (Chrome, Edge, Brave, Vivaldi, Opera)**
-
-- Open `chrome://extensions`
-- Enable **Developer mode**
-- Click **Load unpacked** and select the repository root folder
-
-### Commit message format
-
-We use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for development, local installation, build, and commit instructions.

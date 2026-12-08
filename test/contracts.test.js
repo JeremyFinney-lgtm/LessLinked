@@ -160,6 +160,30 @@ test('manifest.json uses MV3 and every referenced file exists on disk', () => {
   )
 })
 
+test('popup Home uses direct support links without an iframe or former fork credit', () => {
+  const popupHtml = readRepoFile('src', 'popup', 'popup.html')
+
+  assert.match(
+    popupHtml,
+    /href="https:\/\/github\.com\/JeremyFinney-lgtm\/LessLinked\/issues"[^>]*>/
+  )
+  assert.match(
+    popupHtml,
+    /href="https:\/\/github\.com\/sponsors\/JeremyFinney-lgtm\?frequency=one-time"/
+  )
+  for (const storeUrl of [
+    'https://addons.mozilla.org/en-US/firefox/addon/lesslinked-filter-linkedin/reviews/',
+    'https://microsoftedge.microsoft.com/addons/detail/lesslinked-filter-for-l/mbhkcnlidkejpelpiinofegpikdnhlke',
+    'https://chromewebstore.google.com/detail/lesslinked-feed-filter-an/cdjjbfpgooafdbdekpempdbinbndnenc',
+  ]) {
+    assert.ok(popupHtml.includes(`href="${storeUrl}"`), storeUrl)
+  }
+  assert.doesNotMatch(
+    popupHtml,
+    /<iframe|njelich\/LinkOff|aboutFork|aboutAuthor|aboutLicense|sponsorPrompt|Liking this addon/
+  )
+})
+
 test('popup.html obeys MV3 CSP (no inline scripts or inline event handlers)', () => {
   const popupHtml = readRepoFile('src', 'popup', 'popup.html')
 
