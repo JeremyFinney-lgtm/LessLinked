@@ -9,8 +9,7 @@
     "sourceType": "module"
   },
   "globals": {
-    "chrome": true,
-    "Tagify": true
+    "chrome": true
   },
   "plugins": ["prettier"],
   "extends": ["eslint:recommended", "prettier"],

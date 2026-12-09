@@ -70,9 +70,23 @@ test('store ZIPs isolate browser manifests and reviewer-only build inputs', (t) 
     default_title: 'LessLinked',
     open_at_install: false,
   })
+  const chromiumBackground = manifest.background.service_worker
+  const firefoxBackground = manifest.background.scripts
   assert.deepEqual(Object.keys(chromium), Object.keys(edge))
-  assert.deepEqual(Object.keys(chromium), Object.keys(firefox))
-  for (const name of Object.keys(chromium)) {
+  assert.ok(chromium[chromiumBackground], chromiumBackground)
+  assert.equal(chromium[firefoxBackground[0]], undefined)
+  assert.ok(firefox[firefoxBackground[0]], firefoxBackground[0])
+  assert.equal(firefox[chromiumBackground], undefined)
+  assert.ok(chromium['src/service_worker_common.js'])
+  assert.ok(firefox['src/service_worker_common.js'])
+  const sharedNames = Object.keys(chromium)
+    .filter((name) => name !== chromiumBackground)
+    .sort()
+  const firefoxSharedNames = Object.keys(firefox)
+    .filter((name) => !firefoxBackground.includes(name))
+    .sort()
+  assert.deepEqual(firefoxSharedNames, sharedNames)
+  for (const name of sharedNames) {
     assert.match(
       name,
       /^(?:manifest\.json$|LICENSE$|licenses\/|_locales\/[^/]+\/messages\.json$|src\/.+\.(?:js|css|html|json|svg|png)$)/
@@ -82,9 +96,14 @@ test('store ZIPs isolate browser manifests and reviewer-only build inputs', (t) 
       assert.deepEqual(chromium[name], firefox[name], name)
     }
   }
-  for (const name of ['src/lib/tagify.min.js', 'src/popup/popup.css']) {
-    assert.ok(chromium[name], name)
-    assert.equal(source[name], undefined, name)
+  assert.ok(chromium['src/popup/popup.css'])
+  assert.equal(source['src/popup/popup.css'], undefined)
+  for (const name of [
+    ...firefoxBackground,
+    chromiumBackground,
+    'src/service_worker_common.js',
+  ]) {
+    assert.ok(source[name], name)
   }
   for (const name of [
     'yarn.lock',

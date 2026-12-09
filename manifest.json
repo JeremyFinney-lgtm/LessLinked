@@ -28,7 +28,7 @@
   "background": {
     "service_worker": "src/service_worker.js",
     "scripts": [
-      "src/service_worker.js"
+      "src/service_worker_firefox.js"
     ],
     "type": "module"
   },

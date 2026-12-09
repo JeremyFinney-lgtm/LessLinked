@@ -33,13 +33,6 @@ const writeStorage = async (patch) => {
   )
 }
 
-const FEED_KEYWORD_WHITELIST = [
-  'Be the first to comment',
-  'Be the first to react',
-  'New post in',
-  'Jobs recommended for you',
-]
-
 const localizePopup = () => {
   if (typeof chrome === 'undefined' || !chrome.i18n) return
   const { getMessage } = chrome.i18n
@@ -411,42 +404,128 @@ const initHostPermissions = async () => {
   })
 }
 
-const initTagifyField = (selector, storageKey, whitelist, initialValue) => {
+const getKeywords = (value, caseSensitive) => {
+  const seen = new Set()
+  const keywords = []
+
+  for (const rawKeyword of String(value || '').split(',')) {
+    const keyword = rawKeyword.trim()
+    const comparisonKey = caseSensitive ? keyword : keyword.toLocaleLowerCase()
+    if (!keyword || seen.has(comparisonKey)) continue
+    seen.add(comparisonKey)
+    keywords.push(keyword)
+  }
+
+  return keywords
+}
+
+const initKeywordField = (selector, storageKey, initialValue) => {
   const input = document.querySelector(selector)
   if (!input) return
 
-  const tagify = new Tagify(input, {
-    whitelist,
-    a11y: { inputAriaLabel: input.getAttribute('aria-label') },
-    dropdown: {
-      // Tagify uses this flag for duplicate validation as well as suggestions.
-      caseSensitive: storageKey === 'feed-keywords',
-      position: 'input',
-      enabled: 0,
-      placeAbove: true,
-    },
-    originalInputValueFormat: (valuesArr) =>
-      valuesArr.map((item) => item.value).join(', '),
-  })
+  const caseSensitive = storageKey === 'feed-keywords'
+  let keywords = getKeywords(initialValue, caseSensitive)
+  const editor = document.createElement('div')
+  const keywordList = document.createElement('div')
+  const entry = document.createElement('input')
+  const removeLabel =
+    typeof chrome !== 'undefined' && chrome.i18n
+      ? chrome.i18n.getMessage('removeKeyword')
+      : 'Remove keyword'
 
-  const description = input.getAttribute('aria-describedby')
-  if (description) tagify.DOM.input.setAttribute('aria-describedby', description)
+  editor.className = 'll-keyword-editor'
+  keywordList.className = 'll-keyword-list'
+  entry.className = 'll-keyword-entry'
+  entry.type = 'text'
+  entry.id = `${input.id}-entry`
+  entry.placeholder = input.placeholder
+  entry.autocomplete = 'off'
+  entry.setAttribute('aria-label', input.getAttribute('aria-label') || '')
+  if (input.hasAttribute('aria-describedby')) {
+    entry.setAttribute(
+      'aria-describedby',
+      input.getAttribute('aria-describedby')
+    )
+  }
+  editor.append(keywordList, entry)
+  input.insertAdjacentElement('afterend', editor)
   input.hidden = true
-  if (typeof chrome !== 'undefined' && chrome.i18n) {
-    tagify.on('add', ({ detail }) => {
-      detail.tag.querySelector('[role="button"]')?.setAttribute(
-        'aria-label', chrome.i18n.getMessage('removeKeyword')
+
+  const renderKeywords = () => {
+    const fragment = document.createDocumentFragment()
+
+    for (const keyword of keywords) {
+      const chip = document.createElement('span')
+      const text = document.createElement('span')
+      const remove = document.createElement('button')
+
+      chip.className = 'll-keyword-chip'
+      text.textContent = keyword
+      remove.className = 'll-keyword-remove'
+      remove.type = 'button'
+      remove.textContent = '\u00d7'
+      remove.setAttribute('aria-label', `${removeLabel}: ${keyword}`)
+      remove.addEventListener('click', () => {
+        keywords = keywords.filter((item) => item !== keyword)
+        saveKeywords()
+        entry.focus()
+      })
+      chip.append(text, remove)
+      fragment.appendChild(chip)
+    }
+
+    keywordList.replaceChildren(fragment)
+  }
+
+  const saveKeywords = () => {
+    input.value = keywords.join(', ')
+    renderKeywords()
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+  }
+
+  const addKeywords = (value) => {
+    const nextKeywords = getKeywords(value, caseSensitive)
+    const seen = new Set(
+      keywords.map((keyword) =>
+        caseSensitive ? keyword : keyword.toLocaleLowerCase()
       )
+    )
+    const additions = nextKeywords.filter((keyword) => {
+      const comparisonKey = caseSensitive
+        ? keyword
+        : keyword.toLocaleLowerCase()
+      if (seen.has(comparisonKey)) return false
+      seen.add(comparisonKey)
+      return true
     })
+
+    entry.value = ''
+    if (additions.length === 0) return
+    keywords.push(...additions)
+    saveKeywords()
   }
 
-  if (typeof initialValue === 'string' && initialValue.trim() !== '') {
-    tagify.addTags(initialValue)
-  }
-
-  input.addEventListener('change', async (event) => {
+  input.value = keywords.join(', ')
+  renderKeywords()
+  entry.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ',') {
+      event.preventDefault()
+      addKeywords(entry.value)
+    } else if (
+      event.key === 'Backspace' &&
+      entry.value === '' &&
+      keywords.length > 0
+    ) {
+      keywords.pop()
+      saveKeywords()
+    }
+  })
+  entry.addEventListener('blur', () => {
+    addKeywords(entry.value)
+  })
+  input.addEventListener('change', async () => {
     try {
-      await writeStorage({ [storageKey]: event.target.value })
+      await writeStorage({ [storageKey]: input.value })
     } catch (error) {
       console.error(`LessLinked: Failed to save ${storageKey}:`, error)
     }
@@ -503,32 +582,26 @@ const initPopup = async () => {
   const nav = document.querySelector('nav.tabs')
   tooltips.ensureTooltipsForContainer(nav)
 
-  const initializedTagifyTabs = new Set()
+  const initializedKeywordTabs = new Set()
   let stored = {}
   let storageLoaded = false
   let activeTabName = 'Home'
 
-  const ensureTagifyForTab = (tabName) => {
-    if (!storageLoaded || initializedTagifyTabs.has(tabName)) return
+  const ensureKeywordFieldForTab = (tabName) => {
+    if (!storageLoaded || initializedKeywordTabs.has(tabName)) return
 
     if (tabName === 'Feed') {
-      initializedTagifyTabs.add('Feed')
-      initTagifyField(
+      initializedKeywordTabs.add('Feed')
+      initKeywordField(
         'input[id=hide-by-keywords]',
         'feed-keywords',
-        typeof chrome !== 'undefined' && chrome.i18n
-          ? ['firstComment', 'firstReaction', 'newPostIn', 'recommendedJobs'].map(
-            (key) => chrome.i18n.getMessage(key)
-          )
-          : FEED_KEYWORD_WHITELIST,
         stored['feed-keywords']
       )
     } else if (tabName === 'Jobs') {
-      initializedTagifyTabs.add('Jobs')
-      initTagifyField(
+      initializedKeywordTabs.add('Jobs')
+      initKeywordField(
         'input[id=hide-by-job-keywords]',
         'job-keywords',
-        [],
         stored['job-keywords']
       )
     }
@@ -538,7 +611,7 @@ const initPopup = async () => {
     activeTabName = tabName
     tooltips.hideActive()
     tooltips.ensureTooltipsForContainer(activePanel)
-    ensureTagifyForTab(tabName)
+    ensureKeywordFieldForTab(tabName)
   })
   initActionButtons()
 
@@ -597,7 +670,7 @@ const initPopup = async () => {
     })
   }
 
-  ensureTagifyForTab(activeTabName)
+  ensureKeywordFieldForTab(activeTabName)
 }
 
 document.addEventListener('DOMContentLoaded', initPopup)

@@ -87,9 +87,9 @@ test('Spanish feed and job filters use the page dictionary, not the browser UI l
   assert.ok(!getJobKeywords(config).includes('promocionado'))
 })
 
-test('every popup setting control has a default in service_worker.js and a dispatch key in index.js', () => {
+test('every popup setting control has a default and a dispatch key', () => {
   const popupHtml = readRepoFile('src', 'popup', 'popup.html')
-  const serviceWorker = readRepoFile('src', 'service_worker.js')
+  const serviceWorker = readRepoFile('src', 'service_worker_common.js')
   const indexSource = readRepoFile('src', 'index.js')
 
   const controlIds = Array.from(
@@ -100,7 +100,10 @@ test('every popup setting control has a default in service_worker.js and a dispa
   const allSettingKeys = [...controlIds, 'feed-keywords', 'job-keywords']
 
   const defaultsBlock = serviceWorker.match(/const defaults = \{([\s\S]*?)\n\}/)
-  assert.ok(defaultsBlock, 'defaults object should exist in src/service_worker.js')
+  assert.ok(
+    defaultsBlock,
+    'defaults object should exist in src/service_worker_common.js'
+  )
   const defaultKeys = new Set(
     Array.from(defaultsBlock[1].matchAll(/'([^']+)':/g)).map((m) => m[1])
   )
@@ -124,7 +127,7 @@ test('every popup setting control has a default in service_worker.js and a dispa
   assert.deepEqual(
     missingDefaults,
     [],
-    `Popup settings missing from service_worker.js defaults: ${missingDefaults.join(', ')}`
+    `Popup settings missing from service worker defaults: ${missingDefaults.join(', ')}`
   )
   assert.deepEqual(
     missingDispatch,
@@ -136,6 +139,10 @@ test('every popup setting control has a default in service_worker.js and a dispa
 test('manifest.json uses MV3 and every referenced file exists on disk', () => {
   const manifest = JSON.parse(readRepoFile('manifest.json'))
   assert.equal(manifest.manifest_version, 3)
+  assert.match(
+    manifest.version,
+    /^(?:0|[1-9]\d{0,8})(?:\.(?:0|[1-9]\d{0,8})){0,3}$/
+  )
 
   const referencedPaths = [
     ...Object.values(manifest.icons || {}),
@@ -178,8 +185,12 @@ test('manifest.json uses MV3 and every referenced file exists on disk', () => {
     /chrome\.sidePanel\.open\(\{ windowId: tab\.windowId \}\)/
   )
   assert.match(
-    readRepoFile('src', 'service_worker.js'),
+    readRepoFile('src', 'service_worker_firefox.js'),
     /globalThis\.browser\.sidebarAction\.toggle\(\)/
+  )
+  assert.match(
+    readRepoFile('src', 'content', 'content.js'),
+    /import\(chrome\.runtime\.getURL\('src\/index\.js'\)\)/
   )
 })
 

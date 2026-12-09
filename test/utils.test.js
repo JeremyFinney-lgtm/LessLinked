@@ -108,7 +108,7 @@ test('hiding a post preserves an existing onclick property', () => {
   assert.equal(listeners.has('click'), true)
 })
 
-test('parseKeywords trims Tagify comma-space lists and tolerates missing values', () => {
+test('parseKeywords trims comma-space lists and tolerates missing values', () => {
   assert.deepEqual(parseKeywords('alpha, beta , , gamma'), [
     'alpha',
     'beta',

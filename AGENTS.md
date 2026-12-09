@@ -18,7 +18,9 @@ Always run `npm run check` before finishing changes.
 ## Architecture Map
 
 - `manifest.json` — MV3 manifest (Chrome `service_worker` + Firefox `scripts`, LinkedIn host permissions, content script entry).
-- `src/service_worker.js` — Seeds `defaults` into `chrome.storage.local` on install/startup.
+- `src/service_worker_common.js` — Seeds `defaults` into `chrome.storage.local` on install/startup.
+- `src/service_worker.js` — Chromium/Edge background entry and side-panel action.
+- `src/service_worker_firefox.js` — Firefox background entry and sidebar action.
 - `src/content/content.js` — Content script entry point; guards duplicate injection and dynamically imports `src/index.js`.
 - `src/content/content.css` — Injected page styles (`.lesslinked-hide`, `.lesslinked-dim`, `.lesslinked-wide-mode`, `.lesslinked-toast`).
 - `src/index.js` — Orchestrates storage sync, SPA route changes, scoped `MutationObserver` dispatch, and message actions (`unfollow-all`).
@@ -39,7 +41,7 @@ Always run `npm run check` before finishing changes.
 ## Common Recipes
 
 ### 1. Add a new filter toggle
-1. Add the key + default value to `defaults` in `src/service_worker.js`.
+1. Add the key + default value to `defaults` in `src/service_worker_common.js`.
 2. Add the key to the matching `*_KEYS` array in `src/index.js`.
 3. Add selectors/keywords to `src/constants.js` (and `src/locales/*.json` if locale-dependent).
 4. Implement the filter behavior in the relevant `src/features/*.js` module.
@@ -81,7 +83,7 @@ After the fix, repeat the same steps and negative control, add a regression test
 3. **Feed, promoted, and job matching:** Never serialize `post.outerHTML` in hot paths; use `querySelector` for DOM structure and compiled `RegExp` over `textContent` for text. Never call `querySelectorAll('span, p, div, [aria-label]')` with `.textContent` on real DOM posts. Memoize matchers per `config` reference, cache evaluated elements in a `WeakMap`, and short-circuit when no filters apply.
 4. **DOM writes & long tasks:** Check `classList.contains` before mutating classes; never iterate live `HTMLCollection`s (`getElementsByTagName`) while mutating DOM; yield every 50ms via `yieldToMain()` on unbounded loops.
 5. **Storage & background tabs:** Merge `chrome.storage.onChanged` deltas in memory, defer hidden-tab work until `visibilitychange`, dispatch only modules whose keys changed, pass explicit key lists to `chrome.storage.local.get(...)`, and keep `SUPPORTED_LOCALES` in sync with `src/locales/*.json`.
-6. **Popup startup:** Keep Bulma imports selective and compressed (`<= 120 KB`), lazy-init hidden-tab widgets (Tagify, per-tab tooltips), parallelize Chrome API calls with `Promise.all`, and animate `transform`/`opacity` only.
+6. **Popup startup:** Keep Bulma imports selective and compressed (`<= 120 KB`), lazy-init hidden-tab keyword editors and tooltips, parallelize Chrome API calls with `Promise.all`, and animate `transform`/`opacity` only.
 
 ## PR & Issue Writing Style
 

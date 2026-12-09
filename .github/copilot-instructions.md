@@ -43,7 +43,7 @@ These guardrails prevent regressions on LinkedIn's infinite-scroll DOM and in po
    - Keep `SUPPORTED_LOCALES` in `src/constants.js` in sync with `src/locales/*.json` to avoid 404 fallback fetches.
 6. **Popup payload and startup (`src/popup/`):**
    - Keep `src/popup/popup.scss` importing only required Bulma partials with trimmed Sass color/breakpoint maps and compiled via `--style=compressed` (must pass the `popup.css` byte budget in `test/performance.test.js`).
-   - Lazy-initialize hidden-tab widgets (Tagify, per-tab tooltips) and use delegated tooltip listeners + `DocumentFragment` insertion rather than eager per-element listeners across all tabs.
+   - Lazy-initialize hidden-tab keyword editors and per-tab tooltips; use delegated tooltip listeners + `DocumentFragment` insertion rather than eager per-element listeners across all tabs.
    - Run independent Chrome API calls (`chrome.permissions.contains`, `chrome.storage.local.get`) in parallel with `Promise.all`.
    - Animate compositor-only properties (`transform`, `opacity`) rather than layout properties (`margin-left`, `right`, `transition: all`).
 

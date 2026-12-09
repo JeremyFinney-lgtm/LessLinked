@@ -4,7 +4,6 @@ $link: #0f766e;
 $widescreen-enabled: false;
 $fullhd-enabled: false;
 $variable-columns: false;
-@import '../../node_modules/@yaireo/tagify/src/tagify.scss';
 @import '../../node_modules/bulma/sass/utilities/initial-variables.sass';
 @import '../../node_modules/bulma/sass/utilities/functions.sass';
 @import '../../node_modules/bulma/sass/utilities/derived-variables.sass';
@@ -116,30 +115,76 @@ body {
   font-style: italic;
 }
 
-:root {
-  --tags-border-color: #0d9488 !important;
-  --tags-hover-border-color: #0f766e !important;
-  --tags-focus-border-color: rgba(13, 148, 136, 0.4) !important;
-  --tagify-dd-color-primary: #0d9488 !important;
-  --tagify-dd-bg-color: #f8fafc !important;
+.ll-keyword-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
 }
 
-// Tagify show tags below input field
-.tagify--outside {
-  border: 0;
-  .tagify__input {
-    order: -1;
-    flex: 100%;
-    border: 1px solid var(--tags-border-color);
-    margin-bottom: 1em;
-    transition: 0.1s;
-    &:hover {
-      border-color: var(--tags-hover-border-color);
-    }
+.ll-keyword-source {
+  display: none;
+}
+
+.ll-keyword-entry {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #0d9488;
+  border-radius: 4px;
+  background: #fff;
+  color: #1f2937;
+  font: inherit;
+  line-height: 1.25;
+  transition:
+    border-color 0.1s,
+    box-shadow 0.1s;
+
+  &:hover {
+    border-color: #0f766e;
   }
-  .tagify--focus .tagify__input {
-    transition: 0s;
-    border-color: var(--tags-focus-border-color);
+
+  &:focus {
+    border-color: #0d9488;
+    box-shadow: 0 0 0 0.125rem rgba(13, 148, 136, 0.2);
+    outline: 0;
+  }
+}
+
+.ll-keyword-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  min-height: 0.25rem;
+}
+
+.ll-keyword-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  padding: 0.2rem 0.35rem 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: #ccfbf1;
+  color: #134e4a;
+  overflow-wrap: anywhere;
+}
+
+.ll-keyword-remove {
+  flex: 0 0 auto;
+  width: 1.35rem;
+  height: 1.35rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+
+  &:hover,
+  &:focus-visible {
+    background: rgba(15, 118, 110, 0.16);
+    outline: 0;
   }
 }
 

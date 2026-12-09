@@ -14,6 +14,15 @@ const read = (name) => {
     : strToU8(fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n'))
 }
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json')))
+const firefoxVersionPattern =
+  /^(?:0|[1-9]\d{0,8})(?:\.(?:0|[1-9]\d{0,8})){0,3}$/
+
+if (!firefoxVersionPattern.test(manifest.version)) {
+  throw new Error(
+    `manifest.version "${manifest.version}" is not a valid Firefox store version`
+  )
+}
+
 const prefix = `LessLinked-${manifest.version}`
 const settingsPage =
   manifest.action.default_popup || manifest.side_panel.default_path
@@ -29,19 +38,16 @@ const runtime = files([
     resources.flatMap(matches)
   ),
   ...matches('_locales/*/messages.json'),
-  manifest.background.service_worker,
-  ...manifest.background.scripts,
   settingsPage,
   'src/popup/popup.css',
   'src/popup/popup.js',
+  'src/service_worker_common.js',
   'src/icons/info.svg',
-  'src/lib/tagify.min.js',
   'LICENSE',
 ])
 
 const notices = {}
 for (const pkg of [
-  '@yaireo/tagify',
   'bulma',
   'bulma-switch',
   '@creativebulma/bulma-divider',
@@ -129,16 +135,26 @@ for (const target of ['chromium', 'edge', 'firefox']) {
       open_at_install: false,
     }
   }
+  const backgroundFiles =
+    target === 'firefox'
+      ? manifest.background.scripts
+      : [manifest.background.service_worker]
   writePackage(target, {
     ...runtime,
+    ...files(backgroundFiles),
     ...notices,
     'manifest.json': strToU8(JSON.stringify(variant, null, 2) + '\n'),
   })
 }
 
-const source = { ...runtime }
+const source = {
+  ...runtime,
+  ...files([
+    manifest.background.service_worker,
+    ...manifest.background.scripts,
+  ]),
+}
 delete source['src/popup/popup.css']
-delete source['src/lib/tagify.min.js']
 writePackage('reviewer-source', {
   ...source,
   ...files([

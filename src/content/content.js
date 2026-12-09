@@ -6,10 +6,11 @@ if (self.__lesslinkedInit) {
 } else {
   self.__lesslinkedInit = true
 
-  // Dynamically import the extension's main code as an ES module
-  const src = chrome.runtime.getURL('src/index.js')
-
-  import(src).catch((e) => {
-    console.error('Failed to import LessLinked extension index.js:', e)
-  })
+  ;(async () => {
+    try {
+      await import(chrome.runtime.getURL('src/index.js'))
+    } catch (error) {
+      console.error('Failed to import LessLinked extension index.js:', error)
+    }
+  })()
 }

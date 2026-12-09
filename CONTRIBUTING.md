@@ -21,7 +21,7 @@ Edit `src/popup/popup.scss`, never `src/popup/popup.css` directly. Run `npm run 
 From the repository root or the extracted reviewer-source ZIP, use Node.js 22.17+ or 24 LTS and Yarn Classic 1.22.22 on Windows, macOS, or Linux:
 
 1. `corepack yarn@1.22.22 install --frozen-lockfile` (or `yarn install --frozen-lockfile` with that Yarn version).
-2. `npm run pack`. This copies the locked upstream Tagify distribution unchanged, compiles the shared settings UI, and packages Chromium/Edge side-panel manifests plus a persistent Firefox sidebar manifest. No credentials or signing keys are needed.
+2. `npm run pack`. This compiles the shared settings UI and packages Chromium/Edge side-panel manifests plus a persistent Firefox sidebar manifest. It also validates the numeric manifest version before writing any store package. No credentials or signing keys are needed.
 3. The command creates a ZIP and an unpacked `dist/LessLinked-<version>-<target>/` folder for `chromium`, `edge`, `firefox`, and `reviewer-source`. Use the unpacked folder for local testing. Use `dist/LessLinked-<version>-chromium.zip` for Chrome, `dist/LessLinked-<version>-edge.zip` for Edge (sets manifest `name` to `"LessLinked - Filter for LinkedIn"`), and `dist/LessLinked-<version>-firefox.zip` for Firefox. Attach `dist/LessLinked-<version>-reviewer-source.zip` **only** at Mozilla's source-code prompt; it is not an installable extension.
 
 On Windows, if an open browser locks an existing ZIP, the pack command reports the lock and writes `dist/LessLinked-<version>-<target>-latest.zip` instead. Use that latest ZIP without changing the versioned unpacked folder.
