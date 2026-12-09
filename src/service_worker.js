@@ -1,3 +1,5 @@
+/* global globalThis */
+
 const defaults = {
   // Generals
   'gentle-mode': true,
@@ -60,3 +62,30 @@ chrome.runtime.onInstalled.addListener(() => {
 chrome.runtime.onStartup.addListener(() => {
   initializeStorage()
 })
+
+if (
+  chrome.action?.onClicked &&
+  (chrome.sidePanel?.open || globalThis.browser?.sidebarAction?.toggle)
+) {
+  chrome.action.onClicked.addListener(async (tab) => {
+    if (globalThis.browser?.sidebarAction?.toggle) {
+      try {
+        await globalThis.browser.sidebarAction.toggle()
+      } catch (error) {
+        console.error('LessLinked: Failed to toggle Firefox sidebar:', error)
+      }
+      return
+    }
+
+    if (!Number.isInteger(tab?.windowId)) {
+      console.error('LessLinked: Cannot open side panel without a window.')
+      return
+    }
+
+    try {
+      await chrome.sidePanel.open({ windowId: tab.windowId })
+    } catch (error) {
+      console.error('LessLinked: Failed to open side panel:', error)
+    }
+  })
+}

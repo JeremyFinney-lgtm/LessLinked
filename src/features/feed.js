@@ -15,6 +15,7 @@ import {
   LINKS_SELECTOR,
   POLLS_KEYWORD,
   POLLS_SELECTOR,
+  POST_AUTHOR_SELECTOR,
   POST_CONTENT_SELECTOR,
   POST_SELECTOR,
   RECENT_OPTION_SELECTOR,
@@ -22,9 +23,11 @@ import {
   VIDEO_SELECTOR,
 } from '../constants.js'
 import {
+  BLOCKED_REASON_SELECTOR,
   clearPostRevealHandler,
   escapeRegExp,
   FILTER_CLASSES,
+  removeBlockedPostReasons,
   hidePost,
   parseKeywords,
   removeHideClasses,
@@ -37,6 +40,7 @@ import { getFilterMode, isPromotedPost } from './promoted.js'
 
 const MAX_SORT_PENDING_ATTEMPTS = 20
 const LONG_TASK_BUDGET_MS = 50
+const DOCUMENT_POSITION_FOLLOWING = 4
 
 let postCountPrompted = false
 let currentConfig
@@ -80,64 +84,100 @@ export const getFeedMatchers = (config, translations) => {
   const textKeywords = []
   const markupSelectors = []
   const markupKeywords = []
+  const markupRules = []
+  const authorRules = []
+  const headerRules = []
+  const textRules = []
+
+  const addMarkupRule = (key, selector, fallbackKeyword) => {
+    markupSelectors.push(selector)
+    markupKeywords.push(fallbackKeyword)
+    markupRules.push({ key, selector, fallbackKeyword })
+  }
+
+  const addAuthorRule = (key, selector, fallbackKeyword, pathPrefix) => {
+    authorRules.push({ key, selector, fallbackKeyword, pathPrefix })
+  }
 
   if (config['hide-carousels']) {
-    markupSelectors.push(CAROUSEL_SELECTOR)
-    markupKeywords.push(CAROUSEL_KEYWORD)
+    addMarkupRule('hide-carousels', CAROUSEL_SELECTOR, CAROUSEL_KEYWORD)
   }
   if (config['hide-videos']) {
-    markupSelectors.push(VIDEO_SELECTOR)
-    markupKeywords.push(VIDEO_KEYWORD)
+    addMarkupRule('hide-videos', VIDEO_SELECTOR, VIDEO_KEYWORD)
   }
   if (config['hide-images']) {
-    markupSelectors.push(IMAGE_SELECTOR)
-    markupKeywords.push(IMAGE_KEYWORD)
+    addMarkupRule('hide-images', IMAGE_SELECTOR, IMAGE_KEYWORD)
   }
   if (config['hide-polls']) {
-    markupSelectors.push(POLLS_SELECTOR)
-    markupKeywords.push(POLLS_KEYWORD)
+    addMarkupRule('hide-polls', POLLS_SELECTOR, POLLS_KEYWORD)
   }
   if (config['hide-links']) {
-    markupSelectors.push(LINKS_SELECTOR)
-    markupKeywords.push(LINKS_KEYWORD)
+    addMarkupRule('hide-links', LINKS_SELECTOR, LINKS_KEYWORD)
   }
   if (config['hide-by-companies']) {
-    markupSelectors.push(BY_COMPANIES_SELECTOR)
-    markupKeywords.push(BY_COMPANIES_KEYWORD)
+    addAuthorRule(
+      'hide-by-companies',
+      BY_COMPANIES_SELECTOR,
+      BY_COMPANIES_KEYWORD,
+      '/company/'
+    )
   }
   if (config['hide-by-people']) {
-    markupSelectors.push(BY_PEOPLE_SELECTOR)
-    markupKeywords.push(BY_PEOPLE_KEYWORD)
+    addAuthorRule(
+      'hide-by-people',
+      BY_PEOPLE_SELECTOR,
+      BY_PEOPLE_KEYWORD,
+      '/in/'
+    )
   }
 
+  const textFlags = translations?.feedActivity ? 'i' : ''
   for (const [key, words] of Object.entries(translations?.feedActivity || DEFAULT_FEED_ACTIVITY)) {
     if (!config[key]) continue
+    const pattern = words.map((word) => escapeRegExp(word.trim())).join('|')
     if (key === 'hide-commented-on' || key === 'hide-followed') {
       headerKeywords.push(...words)
+      headerRules.push({
+        key,
+        regex: new RegExp(
+          `(?:^|\\s)(?:${pattern})(?=$|\\s|[.,!?:;।])`,
+          'i'
+        ),
+      })
     } else {
       textKeywords.push(...words)
+      textRules.push({ key, regex: new RegExp(pattern, textFlags) })
     }
   }
   const textPatterns = textKeywords.map(escapeRegExp)
   const age = agePattern(config['hide-by-age'], translations?.ageUnits, translations?.ageSuffixes)
-  if (age) textPatterns.push(age)
+  if (age) {
+    textPatterns.push(age)
+    textRules.push({ key: 'hide-by-age', regex: new RegExp(age, textFlags) })
+  }
   const headerPattern = headerKeywords
     .map((word) => escapeRegExp(word.trim()))
     .join('|')
+  const userKeywordFlags = config['feed-keywords-case-sensitive'] ? '' : 'i'
 
   const matchers = {
     userKeywords,
+    markupRules,
+    authorRules,
+    headerRules,
+    textRules,
+    userKeywordRules: userKeywords.map((keyword) => ({
+      keyword,
+      regex: new RegExp(escapeRegExp(keyword), userKeywordFlags),
+    })),
     markupKeywords: [...textKeywords, ...markupKeywords],
     markupSelector: markupSelectors.join(','),
-    userKeywordRegex: buildAlternationRegex(
-      userKeywords,
-      config['feed-keywords-case-sensitive'] ? '' : 'i'
-    ),
+    userKeywordRegex: buildAlternationRegex(userKeywords, userKeywordFlags),
     contentOnly: config['feed-keywords-content-only'],
     headerRegex: headerPattern
       ? new RegExp(`(?:^|\\s)(?:${headerPattern})(?=$|\\s|[.,!?:;।])`, 'i')
       : null,
-    textRegex: textPatterns.length ? new RegExp(textPatterns.join('|'), translations?.feedActivity ? 'i' : '') : null,
+    textRegex: textPatterns.length ? new RegExp(textPatterns.join('|'), textFlags) : null,
     promotedLabels: translations?.promotedLabels,
   }
 
@@ -168,68 +208,221 @@ const getContentText = (post) => {
   return parts.join('')
 }
 
-const matchesActivityHeader = (post, regex) => {
+const getPostFilterText = (post) => {
+  if (!post.classList?.contains(FILTER_CLASSES.reason)) {
+    return post.textContent ?? ''
+  }
+
+  const overlay = post.querySelector?.(BLOCKED_REASON_SELECTOR)
+  if (
+    !overlay ||
+    typeof document === 'undefined' ||
+    typeof NodeFilter === 'undefined' ||
+    typeof document.createTreeWalker !== 'function'
+  ) {
+    return post.textContent ?? ''
+  }
+
+  const parts = []
+  const walker = document.createTreeWalker(
+    post,
+    NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
+    {
+      acceptNode: (node) => {
+        if (node === overlay) return NodeFilter.FILTER_REJECT
+        return node.nodeType === 3
+          ? NodeFilter.FILTER_ACCEPT
+          : NodeFilter.FILTER_SKIP
+      },
+    }
+  )
+
+  let node
+  while ((node = walker.nextNode())) {
+    parts.push(node.nodeValue)
+  }
+
+  return parts.join('')
+}
+
+const getActivityHeaderText = (post) => {
   const marker = post.querySelector?.(ACTIVITY_HEADER_SELECTOR)
-  if (!marker) return false
+  if (!marker) return ''
   // SDUI may mark only the actor link, with the verb in a sibling text node.
   const header = marker.closest('p') || marker
   const words = Array.from(header.childNodes, (node) =>
     node.nodeType === 8 ? '' : node.textContent
   )
-  return regex.test(words.join(' ').replace(/\s+/g, ' '))
+  return words.join(' ').replace(/\s+/g, ' ')
 }
 
-export const matchesFeedPost = (post, matchers) => {
+const addFeedReason = (reasons, key, keyword) => {
+  let reason = reasons.find((entry) => entry.key === key)
+  if (!reason) {
+    reason = { key, keywords: [] }
+    reasons.push(reason)
+  }
+
+  if (keyword && !reason.keywords.includes(keyword)) {
+    reason.keywords.push(keyword)
+  }
+}
+
+const matchesMarkupRule = (post, rule) => {
+  if (typeof post.querySelector === 'function') {
+    return Boolean(post.querySelector(rule.selector))
+  }
+
+  // Fallback only for plain-object mocks without querySelector
+  // eslint-disable-next-line no-restricted-properties
+  const postHtml = post.outerHTML ?? ''
+  return postHtml.includes(rule.fallbackKeyword)
+}
+
+const isLinkedInAuthorLink = (link, pathPrefix) => {
+  const href = link?.getAttribute?.('href')
+  if (!href) return false
+
+  try {
+    const url = new URL(href, 'https://www.linkedin.com')
+    const hostname = url.hostname.toLowerCase()
+    return (
+      (hostname === 'linkedin.com' || hostname.endsWith('.linkedin.com')) &&
+      url.pathname.toLowerCase().startsWith(pathPrefix)
+    )
+  } catch {
+    return false
+  }
+}
+
+const matchesAuthorRule = (post, rule, author, content) => {
+  if (typeof post.querySelector !== 'function') {
+    // Fallback only for plain-object mocks without querySelector
+    // eslint-disable-next-line no-restricted-properties
+    return (post.outerHTML ?? '').includes(rule.fallbackKeyword)
+  }
+
+  if (author) {
+    return isLinkedInAuthorLink(author, rule.pathPrefix)
+  }
+
+  const candidate = post.querySelector(rule.selector)
+  if (!candidate || !isLinkedInAuthorLink(candidate, rule.pathPrefix)) {
+    return false
+  }
+
+  if (!content) return true
+  if (typeof candidate.compareDocumentPosition !== 'function') return false
+
+  return Boolean(
+    candidate.compareDocumentPosition(content) & DOCUMENT_POSITION_FOLLOWING
+  )
+}
+
+const matchFeedPost = (post, matchers, collectReasons = false) => {
+  const reasons = []
+
   // Check DOM selectors directly instead of serializing post.outerHTML
   if (matchers.markupSelector) {
+    let markupMatched = false
     if (typeof post.querySelector === 'function') {
-      if (post.querySelector(matchers.markupSelector)) return true
+      markupMatched = Boolean(post.querySelector(matchers.markupSelector))
     } else if (matchers.markupKeywords.length > 0) {
       // Fallback only for plain-object mocks without querySelector
       // eslint-disable-next-line no-restricted-properties
       const postHtml = post.outerHTML ?? ''
-      if (matchers.markupKeywords.some((keyword) => postHtml.includes(keyword))) {
-        return true
+      markupMatched = matchers.markupKeywords.some((keyword) =>
+        postHtml.includes(keyword)
+      )
+    }
+
+    if (markupMatched) {
+      if (!collectReasons) return true
+      for (const rule of matchers.markupRules) {
+        if (matchesMarkupRule(post, rule)) addFeedReason(reasons, rule.key)
       }
     }
   }
 
-  if (matchers.headerRegex && matchesActivityHeader(post, matchers.headerRegex)) {
-    return true
+  if (matchers.authorRules.length) {
+    const author = post.querySelector?.(POST_AUTHOR_SELECTOR)
+    const content = author ? null : post.querySelector?.(POST_CONTENT_SELECTOR)
+
+    for (const rule of matchers.authorRules) {
+      if (!matchesAuthorRule(post, rule, author, content)) continue
+      if (!collectReasons) return true
+      addFeedReason(reasons, rule.key)
+    }
   }
 
-  if (
-    matchers.contentOnly &&
-    matchers.userKeywordRegex?.test(getContentText(post))
-  ) {
-    return true
+  if (matchers.headerRegex) {
+    const headerText = getActivityHeaderText(post)
+    if (matchers.headerRegex.test(headerText)) {
+      if (!collectReasons) return true
+      for (const rule of matchers.headerRules) {
+        if (rule.regex.test(headerText)) addFeedReason(reasons, rule.key)
+      }
+    }
+  }
+
+  if (matchers.contentOnly && matchers.userKeywordRegex) {
+    const contentText = getContentText(post)
+    if (matchers.userKeywordRegex.test(contentText)) {
+      if (!collectReasons) return true
+      for (const rule of matchers.userKeywordRules) {
+        if (rule.regex.test(contentText)) {
+          addFeedReason(reasons, 'feed-keywords', rule.keyword)
+        }
+      }
+    }
   }
 
   const wholePostKeywords = !matchers.contentOnly && matchers.userKeywordRegex
   if (wholePostKeywords || matchers.textRegex) {
-    const postText = post.textContent ?? ''
+    const postText = getPostFilterText(post)
     if (wholePostKeywords && wholePostKeywords.test(postText)) {
-      return true
+      if (!collectReasons) return true
+      for (const rule of matchers.userKeywordRules) {
+        if (rule.regex.test(postText)) {
+          addFeedReason(reasons, 'feed-keywords', rule.keyword)
+        }
+      }
     }
     if (matchers.textRegex && matchers.textRegex.test(postText)) {
-      return true
+      if (!collectReasons) return true
+      for (const rule of matchers.textRules) {
+        if (rule.regex.test(postText)) addFeedReason(reasons, rule.key)
+      }
     }
   }
 
-  return false
+  return collectReasons ? reasons : false
 }
+
+export const matchesFeedPost = (post, matchers) =>
+  matchFeedPost(post, matchers)
+
+export const getFeedMatchReasons = (post, matchers) =>
+  matchFeedPost(post, matchers, true)
 
 const evaluateFeedPost = (post, config, mode, matchers) => {
   if (!post || post.dataset?.hidden === 'shown') return
 
   const promoted = Boolean(config['hide-promoted'] && isPromotedPost(post, matchers.promotedLabels))
-  const matched = promoted || matchesFeedPost(post, matchers)
+  const reasons =
+    !promoted && mode === 'dim'
+      ? getFeedMatchReasons(post, matchers)
+      : []
+  const matched =
+    promoted ||
+    (mode === 'dim' ? reasons.length > 0 : matchesFeedPost(post, matchers))
 
   if (matched) {
-    hidePost(post, getFilterMode(promoted, mode))
+    hidePost(post, getFilterMode(promoted, mode), reasons)
   } else {
     clearPostRevealHandler(post)
     removeHideClasses(post)
+    removeBlockedPostReasons(post)
     if (post.dataset.hidden !== 'false') {
       post.dataset.hidden = false
     }

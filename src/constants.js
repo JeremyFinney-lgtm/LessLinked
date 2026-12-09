@@ -14,6 +14,13 @@ export const POST_CONTENT_SELECTOR = [
   '.feed-shared-update-v2__description',
 ].join(',')
 
+export const POST_AUTHOR_SELECTOR = [
+  'a[data-view-name="actor-name"]',
+  '.update-components-actor__container-link',
+  '.feed-shared-actor__container-link',
+  '.feed-shared-actor__name',
+].join(',')
+
 export const ACTIVITY_HEADER_SELECTOR =
   '[data-view-name="feed-header-text"], .update-components-header__text-view, .feed-shared-header__text-view'
 
@@ -45,9 +52,8 @@ export const POLLS_SELECTOR = [
   '[aria-label*="jajak pendapat" i]',
 ].join(',')
 export const LINKS_SELECTOR = 'a[href^="https://lnkd.in/"]'
-export const BY_COMPANIES_SELECTOR =
-  'a[href^="https://www.linkedin.com/company/"]'
-export const BY_PEOPLE_SELECTOR = 'a[href^="https://www.linkedin.com/in/"]'
+export const BY_COMPANIES_SELECTOR = 'a[href*="/company/" i]'
+export const BY_PEOPLE_SELECTOR = 'a[href*="/in/" i]'
 export const PROMOTED_SELECTORS = [
   '[data-view-name*="feed-promot" i]',
   '[data-view-name*="feed-sponsor" i]',
@@ -87,8 +93,8 @@ export const DEFAULT_FEED_ACTIVITY = {
   'hide-commented-on': ['commented'],
   'hide-suggested': ['Suggested'],
 }
-export const BY_COMPANIES_KEYWORD = 'href="https://www.linkedin.com/company/'
-export const BY_PEOPLE_KEYWORD = 'href="https://www.linkedin.com/in/'
+export const BY_COMPANIES_KEYWORD = '/company/'
+export const BY_PEOPLE_KEYWORD = '/in/'
 
 // Visibility selectors
 export const PRISTINE_SELECTOR = ':not([data-hidden])'

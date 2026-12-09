@@ -6,17 +6,24 @@ import test from 'node:test'
 import {
   FILTER_CLASSES,
   addFilterClasses,
+  createBlockedReasonActionRegistry,
   findElementsByTextGroups,
+  getDisabledFilterValue,
   getFilterClass,
   getAncestorAtIndex,
   getLocaleTranslations,
   hidePost,
   hideParentBySelector,
   parseKeywords,
+  removeKeywordFromList,
   removeHideClasses,
   showParentBySelector,
 } from '../src/utils.js'
-import { getFeedMatchers, matchesFeedPost } from '../src/features/feed.js'
+import {
+  getFeedMatchers,
+  getFeedMatchReasons,
+  matchesFeedPost,
+} from '../src/features/feed.js'
 import { refreshMisc, unfollowAll } from '../src/features/misc.js'
 import { FEED_RAIL_SELECTOR, GAMES_MODULE_SELECTOR } from '../src/constants.js'
 
@@ -109,6 +116,129 @@ test('parseKeywords trims Tagify comma-space lists and tolerates missing values'
   ])
   assert.deepEqual(parseKeywords(''), [])
   assert.deepEqual(parseKeywords(undefined), [])
+})
+
+test('blocked-post reasons include every setting and matched keyword', () => {
+  const matchers = getFeedMatchers({
+    'feed-keywords': 'Hiring, C++',
+    'hide-by-age': 'disabled',
+    'hide-liked': true,
+    'hide-videos': true,
+  })
+  const post = {
+    textContent: 'Sam likes this. We are Hiring C++ developers.',
+    querySelector: (selector) =>
+      selector.includes('[data-view-name*="video"') ? {} : null,
+  }
+
+  assert.deepEqual(getFeedMatchReasons(post, matchers), [
+    { key: 'hide-videos', keywords: [] },
+    { key: 'feed-keywords', keywords: ['Hiring', 'C++'] },
+    { key: 'hide-liked', keywords: [] },
+  ])
+})
+
+test('blocked-post text excludes the rendered reason overlay', () => {
+  const originalDocument = globalThis.document
+  const originalNodeFilter = globalThis.NodeFilter
+  const overlay = { nodeType: 1 }
+  const authoredText = {
+    nodeType: 3,
+    nodeValue: 'Regular engineering update.',
+  }
+  const post = {
+    classList: {
+      contains: (name) => name === FILTER_CLASSES.reason,
+    },
+    querySelector: (selector) =>
+      selector === '[data-lesslinked-blocked-reason]' ? overlay : null,
+    textContent:
+      'Regular engineering update. Matched keyword: Hiring Remove "Hiring"',
+  }
+
+  globalThis.NodeFilter = {
+    SHOW_ELEMENT: 1,
+    SHOW_TEXT: 4,
+    FILTER_ACCEPT: 1,
+    FILTER_REJECT: 2,
+    FILTER_SKIP: 3,
+  }
+  globalThis.document = {
+    createTreeWalker: (_root, _whatToShow, filter) => {
+      assert.equal(filter.acceptNode(overlay), globalThis.NodeFilter.FILTER_REJECT)
+      let done = false
+      return {
+        nextNode: () => {
+          if (done) return null
+          done = true
+          return authoredText
+        },
+      }
+    },
+  }
+
+  try {
+    const matchers = getFeedMatchers({
+      'feed-keywords': 'Hiring',
+      'hide-by-age': 'disabled',
+    })
+    assert.deepEqual(getFeedMatchReasons(post, matchers), [])
+  } finally {
+    globalThis.document = originalDocument
+    globalThis.NodeFilter = originalNodeFilter
+  }
+})
+
+test('blocked-post actions disable filters and remove only the selected keyword', () => {
+  assert.equal(getDisabledFilterValue('hide-videos'), false)
+  assert.equal(getDisabledFilterValue('hide-by-age'), 'disabled')
+  assert.equal(getDisabledFilterValue('feed-keywords'), '')
+  assert.equal(
+    removeKeywordFromList('Hiring, C++, JavaScript', 'C++'),
+    'Hiring, JavaScript'
+  )
+  assert.equal(
+    removeKeywordFromList('Hiring, hiring', 'hiring'),
+    'Hiring'
+  )
+  assert.throws(
+    () => getDisabledFilterValue('main-toggle'),
+    /unsupported blocked-post setting/
+  )
+})
+
+test('blocked-post action registry rejects forged and synthetic clicks', () => {
+  const registry = createBlockedReasonActionRegistry()
+  const overlay = {}
+  const registeredButton = {
+    disabled: false,
+    closest: (selector) =>
+      selector === '[data-lesslinked-blocked-reason]' ? overlay : null,
+  }
+  const forgedButton = {
+    disabled: false,
+    closest: (selector) =>
+      selector === '[data-lesslinked-blocked-reason]' ? overlay : null,
+  }
+  const event = (button, isTrusted) => ({
+    isTrusted,
+    target: {
+      closest: () => button,
+    },
+  })
+
+  registry.register(registeredButton, {
+    action: 'disable',
+    key: 'hide-videos',
+  })
+
+  assert.deepEqual(registry.resolve(event(registeredButton, true)), {
+    button: registeredButton,
+    action: 'disable',
+    key: 'hide-videos',
+  })
+  assert.equal(registry.resolve(event(registeredButton, false)), null)
+  assert.equal(registry.resolve(event(forgedButton, true)), null)
 })
 
 test('matchesFeedPost matches trimmed user keywords case-insensitively on text only', () => {

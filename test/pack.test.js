@@ -14,7 +14,17 @@ const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json')))
 test('store ZIPs isolate browser manifests and reviewer-only build inputs', (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lesslinked-pack-'))
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  fs.writeFileSync(
+    path.join(dir, `LessLinked-${manifest.version}-firefox-latest.zip`),
+    'stale'
+  )
   execFileSync(process.execPath, [path.join(root, 'scripts', 'pack.mjs'), dir])
+  assert.equal(
+    fs.existsSync(
+      path.join(dir, `LessLinked-${manifest.version}-firefox-latest.zip`)
+    ),
+    false
+  )
   const read = (target) =>
     unzipSync(
       fs.readFileSync(
@@ -34,6 +44,9 @@ test('store ZIPs isolate browser manifests and reviewer-only build inputs', (t) 
     service_worker: manifest.background.service_worker,
     type: 'module',
   })
+  assert.deepEqual(c.side_panel, manifest.side_panel)
+  assert.ok(c.permissions.includes('sidePanel'))
+  assert.equal(c.action.default_popup, undefined)
   assert.equal(e.name, 'LessLinked - Filter for LinkedIn')
   assert.equal(e.browser_specific_settings, undefined)
   assert.deepEqual(e.background, {
@@ -49,6 +62,14 @@ test('store ZIPs isolate browser manifests and reviewer-only build inputs', (t) 
     f.browser_specific_settings,
     manifest.browser_specific_settings
   )
+  assert.equal(f.side_panel, undefined)
+  assert.equal(f.permissions.includes('sidePanel'), false)
+  assert.equal(f.action.default_popup, undefined)
+  assert.deepEqual(f.sidebar_action, {
+    default_panel: manifest.side_panel.default_path,
+    default_title: 'LessLinked',
+    open_at_install: false,
+  })
   assert.deepEqual(Object.keys(chromium), Object.keys(edge))
   assert.deepEqual(Object.keys(chromium), Object.keys(firefox))
   for (const name of Object.keys(chromium)) {
@@ -73,5 +94,17 @@ test('store ZIPs isolate browser manifests and reviewer-only build inputs', (t) 
   ]) {
     assert.ok(source[name], name)
     assert.equal(chromium[name], undefined, name)
+  }
+
+  for (const target of ['chromium', 'edge', 'firefox', 'reviewer-source']) {
+    const packageDir = path.join(
+      dir,
+      `LessLinked-${manifest.version}-${target}`
+    )
+    assert.ok(fs.statSync(packageDir).isDirectory(), target)
+    const unpackedManifest = JSON.parse(
+      fs.readFileSync(path.join(packageDir, 'manifest.json'), 'utf8')
+    )
+    assert.equal(unpackedManifest.version, manifest.version, target)
   }
 })

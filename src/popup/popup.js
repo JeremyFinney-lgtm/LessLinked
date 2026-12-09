@@ -64,6 +64,23 @@ const localizePopup = () => {
   }
 }
 
+const setBuildVersion = () => {
+  const buildVersion = document.getElementById('build-version')
+  if (!buildVersion) return
+  if (
+    typeof chrome === 'undefined' ||
+    !chrome.runtime ||
+    typeof chrome.runtime.getManifest !== 'function'
+  ) {
+    return
+  }
+
+  const manifestVersion = chrome.runtime.getManifest().version
+  if (manifestVersion) {
+    buildVersion.textContent = `Build ${manifestVersion}`
+  }
+}
+
 const setActionStatus = (message, isError = false) => {
   const statusEl = document.getElementById('action-status')
   if (!statusEl) return
@@ -481,6 +498,7 @@ const initActionButtons = () => {
 
 const initPopup = async () => {
   localizePopup()
+  setBuildVersion()
   const tooltips = createTooltipController()
   const nav = document.querySelector('nav.tabs')
   tooltips.ensureTooltipsForContainer(nav)

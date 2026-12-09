@@ -49,9 +49,19 @@ $shades: (
 @import '../../node_modules/bulma-switch/src/sass/index.sass';
 @import '../../node_modules/@creativebulma/bulma-divider/src/sass/index.sass';
 
-// Fixed width
+// Keep the shared settings UI compact in popup and side-panel contexts.
+html,
 body {
-  width: 400px;
+  background-color: transparent !important;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+body {
+  width: min(400px, 100vw);
+  min-width: 320px;
+  box-sizing: border-box;
 }
 
 .ll-brand-header {
@@ -92,6 +102,13 @@ body {
 
 .ll-support-copy {
   margin-block: 0.5rem !important;
+}
+
+.ll-build-version {
+  margin-block: 0.25rem 0.25rem;
+  font-size: 1rem;
+  line-height: 1.2;
+  text-align: center;
 }
 
 .ll-hover-hint {

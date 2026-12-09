@@ -33,12 +33,13 @@ LessLinked cleans and customizes LinkedIn. Filter out clutter, promoted posts, a
 
 ### Languages
 
-The popup, tooltips, and extension messages support English, Spanish, Brazilian
-Portuguese, French, Hindi, German, and Indonesian. They follow your browser's
-display language and fall back to English.
+The settings UI (Chrome/Edge side panel or Firefox sidebar), tooltips, and
+extension messages support English, Spanish, Brazilian Portuguese, French,
+Hindi, German, and Indonesian. They follow your browser's display language and
+fall back to English.
 
 Feed, job, and sidebar filters use the **LinkedIn page language** independently.
-For example, you can use the popup in German while filtering a Brazilian
+For example, you can use the settings UI in German while filtering a Brazilian
 Portuguese feed. Switching languages does not change your settings or custom
 keywords. The standalone popup preview uses English.
 

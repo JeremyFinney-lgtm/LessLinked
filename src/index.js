@@ -3,7 +3,12 @@ import doGenerals from './features/general.js'
 import doFeed, { refreshFeed, refreshSort } from './features/feed.js'
 import doMisc, { refreshMisc, unfollowAll } from './features/misc.js'
 import doJobs, { refreshJobs } from './features/jobs.js'
-import { getLocaleTranslations, shallowEqual, showToast } from './utils.js'
+import {
+  BLOCKED_REASON_SELECTOR,
+  getLocaleTranslations,
+  shallowEqual,
+  showToast,
+} from './utils.js'
 import {
   FEED_SELECTOR,
   FOLLOW_PAGE_URL,
@@ -241,7 +246,8 @@ const isExtensionNode = (node) =>
   node &&
   node.nodeType === 1 &&
   (node.id === 'lesslinked-toast' ||
-    Boolean(node.dataset?.lesslinkedMessageAction))
+    Boolean(node.dataset?.lesslinkedMessageAction) ||
+    Boolean(node.closest?.(BLOCKED_REASON_SELECTOR)))
 
 const collectDirtyElements = (node, selector, targetSet) => {
   if (!node || node.nodeType !== 1) return

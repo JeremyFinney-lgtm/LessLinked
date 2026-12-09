@@ -19,7 +19,8 @@
   overflow: visible;
 }
 
-.lesslinked-dim.lesslinked-show-icon {
+.lesslinked-dim.lesslinked-show-icon,
+.lesslinked-dim.lesslinked-has-blocked-reason {
   position: relative;
 }
 
@@ -38,6 +39,213 @@
 
 .lesslinked-dim:hover > * {
   opacity: 0.5;
+}
+
+.lesslinked-dim > .lesslinked-blocked-reason {
+  position: absolute;
+  z-index: 10;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  width: max-content;
+  max-width: min(420px, calc(100% - 12px));
+  box-sizing: border-box;
+  padding: 4px 5px;
+  overflow: visible;
+  border: 1px solid #0a66c2;
+  border-radius: 7px;
+  background: #fff;
+  color: #1f2937;
+  opacity: 1 !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.24);
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.lesslinked-blocked-reason__header {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-height: 24px;
+}
+
+.lesslinked-blocked-reason__logo {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex: none;
+  object-fit: contain;
+}
+
+.lesslinked-blocked-reason__filtered,
+.lesslinked-blocked-reason__setting {
+  font-weight: 600;
+}
+
+.lesslinked-blocked-reason__list {
+  display: grid;
+  justify-items: end;
+  min-width: 0;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lesslinked-blocked-reason__item {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 24px;
+  text-align: right;
+}
+
+.lesslinked-blocked-reason__setting {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.lesslinked-blocked-reason__keyword {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  max-width: 100%;
+  min-height: 22px;
+  padding-left: 5px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  background: #f8fafc;
+  color: #334155;
+}
+
+.lesslinked-blocked-reason__keyword-value {
+  max-width: 180px;
+  overflow-wrap: anywhere;
+}
+
+.lesslinked-blocked-reason__action {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.lesslinked-blocked-reason__button {
+  position: relative;
+  display: inline-grid;
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #0a66c2;
+  font: inherit;
+  cursor: pointer;
+}
+
+.lesslinked-blocked-reason__button:hover {
+  background: #eaf4ff;
+}
+
+.lesslinked-blocked-reason__button--disable::before,
+.lesslinked-blocked-reason__button--disable::after,
+.lesslinked-blocked-reason__button--remove::before,
+.lesslinked-blocked-reason__button--remove::after {
+  position: absolute;
+  content: '';
+  pointer-events: none;
+}
+
+.lesslinked-blocked-reason__button--disable::before {
+  top: 50%;
+  left: 50%;
+  box-sizing: border-box;
+  width: 16px;
+  height: 10px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  background: #eaf4ff;
+  transform: translate(-50%, -50%);
+}
+
+.lesslinked-blocked-reason__button--disable::after {
+  top: 50%;
+  left: calc(50% - 4px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+}
+
+.lesslinked-blocked-reason__button--remove::before,
+.lesslinked-blocked-reason__button--remove::after {
+  width: 10px;
+  height: 1.5px;
+  background: currentColor;
+}
+
+.lesslinked-blocked-reason__button--remove::before {
+  transform: rotate(45deg);
+}
+
+.lesslinked-blocked-reason__button--remove::after {
+  transform: rotate(-45deg);
+}
+
+.lesslinked-blocked-reason__button:focus-visible {
+  outline: 2px solid #7c3aed;
+  outline-offset: 1px;
+}
+
+.lesslinked-blocked-reason__button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.lesslinked-blocked-reason__tooltip {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 5px);
+  right: 0;
+  width: max-content;
+  max-width: 240px;
+  padding: 6px 8px;
+  border-radius: 5px;
+  background: #0f172a;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.35;
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateY(-2px);
+  visibility: hidden;
+}
+
+.lesslinked-blocked-reason__action:is(:hover, :focus-within):not(
+    .lesslinked-blocked-reason__action--tooltip-dismissed
+  )
+  > .lesslinked-blocked-reason__tooltip {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+}
+
+@media (forced-colors: active) {
+  .lesslinked-blocked-reason {
+    border-color: CanvasText;
+  }
 }
 
 .lesslinked-wide-mode {

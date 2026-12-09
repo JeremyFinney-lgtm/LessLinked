@@ -141,6 +141,7 @@ test('manifest.json uses MV3 and every referenced file exists on disk', () => {
     ...Object.values(manifest.icons || {}),
     ...Object.values(manifest.action?.default_icon || {}),
     manifest.action?.default_popup,
+    manifest.side_panel?.default_path,
     manifest.background?.service_worker,
     ...(manifest.background?.scripts || []),
     ...(manifest.content_scripts || []).flatMap((cs) => [
@@ -157,6 +158,102 @@ test('manifest.json uses MV3 and every referenced file exists on disk', () => {
     missingFiles,
     [],
     `Files referenced in manifest.json do not exist: ${missingFiles.join(', ')}`
+  )
+
+  const webAccessibleResources = manifest.web_accessible_resources.flatMap(
+    ({ resources }) => resources
+  )
+  assert.ok(
+    webAccessibleResources.includes('src/icons/icon16.png'),
+    'The content-script reason overlay icon must be web accessible'
+  )
+
+  assert.deepEqual(manifest.side_panel, {
+    default_path: 'src/popup/popup.html',
+  })
+  assert.ok(manifest.permissions.includes('sidePanel'))
+  assert.equal(manifest.action.default_popup, undefined)
+  assert.match(
+    readRepoFile('src', 'service_worker.js'),
+    /chrome\.sidePanel\.open\(\{ windowId: tab\.windowId \}\)/
+  )
+  assert.match(
+    readRepoFile('src', 'service_worker.js'),
+    /globalThis\.browser\.sidebarAction\.toggle\(\)/
+  )
+})
+
+test('popup Home shows the manifest build version', () => {
+  const manifest = JSON.parse(readRepoFile('manifest.json'))
+  const popupHtml = readRepoFile('src', 'popup', 'popup.html')
+  const popupJs = readRepoFile('src', 'popup', 'popup.js')
+  const popupScss = readRepoFile('src', 'popup', 'popup.scss')
+
+  assert.equal(manifest.version, '2026.12.10')
+  assert.match(popupHtml, /id="build-version"/)
+  assert.match(popupHtml, /Build 2026\.12\.10/)
+  assert.match(popupJs, /chrome\.runtime\.getManifest\(\)\.version/)
+  assert.ok(
+    popupHtml.indexOf('id="build-version"') >
+      popupHtml.indexOf('class="ll-support-copy"')
+  )
+  assert.match(popupScss, /\.ll-build-version\s*\{[^}]*font-size:\s*1rem/)
+})
+
+test('feed author filter labels consistently say Hide', () => {
+  const manifest = JSON.parse(readRepoFile('manifest.json'))
+  const catalogs = [
+    manifest.default_locale,
+    'es',
+    'pt_BR',
+    'fr',
+    'hi',
+    'de',
+    'id',
+  ]
+
+  for (const locale of catalogs) {
+    const catalog = JSON.parse(readRepoFile('_locales', locale, 'messages.json'))
+    for (const key of ['label_hide_by_people', 'label_hide_by_companies']) {
+      assert.ok(catalog[key].message.trim(), `${locale}: ${key}`)
+      assert.notEqual(
+        catalog[key].message,
+        {
+          es: ['Personas', 'Empresas'],
+          pt_BR: ['De pessoas', 'De empresas'],
+          fr: ['Des particuliers', 'Des entreprises'],
+          hi: ['व्यक्तियों की पोस्ट', 'कंपनियों की पोस्ट'],
+          de: ['Von Personen', 'Von Unternehmen'],
+          id: ['Dari perorangan', 'Dari perusahaan'],
+        }[locale]?.[
+          key === 'label_hide_by_people' ? 0 : 1
+        ],
+        `${locale}: ${key}`
+      )
+    }
+  }
+})
+
+test('blocked-post logo uses an extension runtime URL', () => {
+  const utils = readRepoFile('src', 'utils.js')
+  const contentCss = readRepoFile('src', 'content', 'content.css')
+
+  assert.match(
+    utils,
+    /chrome\.runtime\.getURL\('src\/icons\/icon16\.png'\)/
+  )
+  assert.doesNotMatch(
+    contentCss,
+    /lesslinked-blocked-reason__logo[\s\S]*?url\([^)]*icon16\.png/
+  )
+})
+
+test('settings surface has a transparent background and no outer shadow', () => {
+  const popupScss = readRepoFile('src', 'popup', 'popup.scss')
+
+  assert.match(
+    popupScss,
+    /html,\s*body\s*\{[\s\S]*?background-color:\s*transparent !important;[\s\S]*?box-shadow:\s*none;/
   )
 })
 
@@ -276,6 +373,66 @@ test('feed keyword case and body scope are independent and off by default', () =
     ),
     true
   )
+})
+
+test('company author filters use author profile links, not company links in post content', () => {
+  const matchers = getFeedMatchers({
+    'hide-by-age': 'disabled',
+    'hide-by-companies': true,
+  })
+  const authorSelector = 'a[data-view-name="actor-name"]'
+  const bodySelector = 'p[data-view-name="feed-commentary"]'
+  const companySelector = 'a[href*="/company/" i]'
+  const personAuthor = {
+    getAttribute: (name) =>
+      name === 'href' ? 'https://www.linkedin.com/in/alex/' : null,
+  }
+  const companyAuthor = {
+    getAttribute: (name) =>
+      name === 'href' ? '/company/example-corp/' : null,
+  }
+  const body = {}
+  const companyInBody = {
+    getAttribute: (name) =>
+      name === 'href' ? 'https://www.linkedin.com/company/mentioned/' : null,
+    compareDocumentPosition: () => 2,
+  }
+
+  const authoredByCompany = createMockPost({
+    elements: {
+      [authorSelector]: companyAuthor,
+      [bodySelector]: body,
+    },
+  })
+  const mentionedCompany = createMockPost({
+    elements: {
+      [authorSelector]: personAuthor,
+      [bodySelector]: body,
+      [companySelector]: companyInBody,
+    },
+  })
+  const legacyCompanyAuthor = createMockPost({
+    elements: {
+      [bodySelector]: body,
+      [companySelector]: {
+        ...companyAuthor,
+        compareDocumentPosition: () => 4,
+      },
+    },
+  })
+  const externalCompanyLink = createMockPost({
+    elements: {
+      [authorSelector]: {
+        getAttribute: (name) =>
+          name === 'href' ? 'https://example.com/company/other/' : null,
+      },
+    },
+  })
+
+  assert.equal(matchesFeedPost(authoredByCompany, matchers), true)
+  assert.equal(matchesFeedPost(mentionedCompany, matchers), false)
+  assert.equal(matchesFeedPost(legacyCompanyAuthor, matchers), true)
+  assert.equal(matchesFeedPost(externalCompanyLink, matchers), false)
 })
 
 test('connection filters match activity headers, not author badges, prose, or comments', () => {

@@ -4,7 +4,7 @@
   "default_locale": "en",
   "short_name": "LessLinked",
   "author": "Jeremy Finney",
-  "version": "2026.11.30",
+  "version": "2026.12.10",
   "description": "__MSG_extensionDescription__",
   "browser_specific_settings": {
     "gecko": {
@@ -52,6 +52,7 @@
     {
       "resources": [
         "src/locales/*.json",
+        "src/icons/icon16.png",
         "src/icons/forbidden.svg",
         "src/index.js",
         "src/utils.js",
@@ -66,18 +67,21 @@
     }
   ],
   "action": {
-    "default_popup": "src/popup/popup.html",
     "default_icon": {
       "16": "src/icons/icon16.png",
       "48": "src/icons/icon48.png",
       "128": "src/icons/icon128.png"
     }
   },
+  "side_panel": {
+    "default_path": "src/popup/popup.html"
+  },
   "host_permissions": [
     "https://www.linkedin.com/*",
     "https://linkedin.com/*"
   ],
   "permissions": [
-    "storage"
+    "storage",
+    "sidePanel"
   ]
 }

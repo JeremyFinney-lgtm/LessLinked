@@ -2,6 +2,8 @@
 // To fix a broken selector: paste the anonymized element structure here,
 // add a failing test in test/, then update src/constants.js or src/features/.
 
+import { POST_AUTHOR_SELECTOR } from '../../src/constants.js'
+
 export const createMockPost = ({
   textContent = '',
   matchedSelectors = [],
@@ -97,10 +99,13 @@ export const LINKEDIN_FIXTURES = {
   companyImagePost: () =>
     createMockPost({
       textContent: 'Example Corp  3w •  Quarterly product update',
-      matchedSelectors: [
-        'a[href^="https://www.linkedin.com/company/"]',
-        '[data-view-name="feed-update-image"]',
-      ],
+      elements: {
+        [POST_AUTHOR_SELECTOR.split(',')[0].trim()]: {
+          getAttribute: (name) =>
+            name === 'href' ? '/company/example-corp/' : null,
+        },
+      },
+      matchedSelectors: ['[data-view-name="feed-update-image"]'],
       labels: ['Example Corp', '3w •'],
     }),
 
